@@ -383,12 +383,14 @@
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <label class="btn btn-primary btn-sm" style="cursor:pointer;">
-                📷 Subir / Hacer foto
-                <input type="file" id="photoInput" accept="image/*" hidden />
+                📷 Subir fotos (1 o varias)
+                <input type="file" id="photoInput" accept="image/*" multiple hidden />
               </label>
               <button type="button" class="btn btn-secondary btn-sm" id="btnDemoPhoto">🖼️ Foto ejemplo</button>
             </div>
           </div>
+
+          <div class="photo-gallery hidden" id="photoGallery"></div>
 
           <div class="mode-bar">
             <button type="button" class="mode-pill active-ref" id="btnModeRef">1. Calibrar referencia</button>
@@ -448,12 +450,12 @@
             <canvas id="photoCanvas" class="hidden"></canvas>
             <div class="loupe" id="loupe"><canvas id="loupeCanvas" width="112" height="112"></canvas></div>
             <div class="photo-empty" id="photoEmpty">
-              <h3>Sube la foto de la habitación del cliente</h3>
-              <p>Si la foto está hecha de pie (con perspectiva), usa <strong>Perspectiva (4 puntos)</strong> sobre una baldosa, alfombra o folio A4 en el suelo. Verás la rejilla métrica en directo y podrás trazar el contorno para obtener los <strong>m² reales</strong>.</p>
+              <h3>Sube las fotos de las estancias del cliente</h3>
+              <p>Puedes seleccionar <strong>varias fotografías a la vez</strong>. Si están hechas de pie (con perspectiva), usa <strong>Perspectiva (4 puntos)</strong> sobre una baldosa o folio A4 para calcular los <strong>m² reales</strong>.</p>
               <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
                 <label class="btn btn-primary" style="cursor:pointer;">
-                  📷 Elegir fotografía
-                  <input type="file" id="photoInputEmpty" accept="image/*" hidden />
+                  📷 Elegir fotografías
+                  <input type="file" id="photoInputEmpty" accept="image/*" multiple hidden />
                 </label>
                 <button type="button" class="btn btn-secondary" id="btnDemoPhoto2">Probar con foto ejemplo</button>
               </div>
@@ -1117,6 +1119,12 @@
       document.getElementById('roomAreaInput').value = netArea.toFixed(2);
       document.getElementById('roomPerimInput').value = z.perim.toFixed(2);
     }
+    if (activePhotoIdx >= 0 && photoGallery[activePhotoIdx]) {
+      photoGallery[activePhotoIdx].measuredArea = netArea;
+      photoGallery[activePhotoIdx].measuredPerim = z.perim;
+      const badge = document.getElementById(`photo-m2-${activePhotoIdx}`);
+      if (badge) badge.textContent = fmtNum(netArea, 2) + ' m²';
+    }
   }
 
   function drawPhotoCanvas() {
@@ -1231,33 +1239,131 @@
     drawHandles(photoState.cutPts, '#b42318');
   }
 
-  function loadImageOnCanvas(img) {
-    photoState.img = img;
-    const maxDim = 1400;
-    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-    photoCanvas.width = Math.round(img.width * scale);
-    photoCanvas.height = Math.round(img.height * scale);
-    photoCanvas.classList.remove('hidden');
-    photoEmpty.classList.add('hidden');
-    photoState.refPts = [];
-    photoState.zonePts = [];
-    photoState.cutPts = [];
-    setPhotoMode('ref');
-    recalcCalibration();
+  const photoGallery = [];
+  let activePhotoIdx = -1;
+
+  function syncActivePhotoFromState() {
+    if (activePhotoIdx < 0 || !photoGallery[activePhotoIdx]) return;
+    const item = photoGallery[activePhotoIdx];
+    item.calMethod = photoState.calMethod;
+    item.refWcm = document.getElementById('refWcm').value;
+    item.refHcm = document.getElementById('refHcm').value;
+    item.refLineCm = document.getElementById('refLineCm').value;
+    item.refPts = photoState.refPts.map(p => ({ ...p }));
+    item.zonePts = photoState.zonePts.map(p => ({ ...p }));
+    item.cutPts = photoState.cutPts.map(p => ({ ...p }));
   }
 
-  function handleFileUpload(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => loadImageOnCanvas(img);
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+  function renderPhotoGallery() {
+    const gal = document.getElementById('photoGallery');
+    if (photoGallery.length === 0) {
+      gal.classList.add('hidden');
+      gal.innerHTML = '';
+      photoCanvas.classList.add('hidden');
+      photoEmpty.classList.remove('hidden');
+      photoState.img = null;
+      return;
+    }
+    gal.classList.remove('hidden');
+    gal.innerHTML = photoGallery.map((item, idx) => `
+      <div class="photo-thumb ${idx === activePhotoIdx ? 'active' : ''}" onclick="selectPhoto(${idx})">
+        <button type="button" class="photo-thumb-del" title="Quitar foto" onclick="event.stopPropagation(); removePhoto(${idx})">×</button>
+        <img src="${item.src}" alt="${escapeHtml(item.name)}" />
+        <div class="photo-thumb-meta">${escapeHtml(item.name)}</div>
+        <div class="photo-thumb-m2" id="photo-m2-${idx}">${fmtNum(item.measuredArea, 2)} m²</div>
+      </div>
+    `).join('');
   }
-  document.getElementById('photoInput').addEventListener('change', e => handleFileUpload(e.target.files[0]));
-  document.getElementById('photoInputEmpty').addEventListener('change', e => handleFileUpload(e.target.files[0]));
+
+  window.selectPhoto = function(idx) {
+    if (idx < 0 || idx >= photoGallery.length) return;
+    syncActivePhotoFromState();
+    activePhotoIdx = idx;
+    const item = photoGallery[idx];
+    photoState.img = item.img;
+    const maxDim = 1400;
+    const scale = Math.min(1, maxDim / Math.max(item.img.width, item.img.height));
+    photoCanvas.width = Math.round(item.img.width * scale);
+    photoCanvas.height = Math.round(item.img.height * scale);
+    photoCanvas.classList.remove('hidden');
+    photoEmpty.classList.add('hidden');
+
+    photoState.calMethod = item.calMethod;
+    document.getElementById('calMethodPersp').classList.toggle('active', item.calMethod === 'persp');
+    document.getElementById('calMethod2pt').classList.toggle('active', item.calMethod === '2pt');
+    document.getElementById('perspPresetsWrap').classList.toggle('hidden', item.calMethod !== 'persp');
+    document.getElementById('linePresetsWrap').classList.toggle('hidden', item.calMethod !== '2pt');
+
+    document.getElementById('refWcm').value = item.refWcm;
+    document.getElementById('refHcm').value = item.refHcm;
+    document.getElementById('refLineCm').value = item.refLineCm;
+
+    photoState.refPts = item.refPts.map(p => ({ ...p }));
+    photoState.zonePts = item.zonePts.map(p => ({ ...p }));
+    photoState.cutPts = item.cutPts.map(p => ({ ...p }));
+
+    const maxRef = item.calMethod === 'persp' ? 4 : 2;
+    setPhotoMode(photoState.refPts.length >= maxRef ? 'zone' : 'ref');
+    renderPhotoGallery();
+    recalcCalibration();
+  };
+
+  window.removePhoto = function(idx) {
+    photoGallery.splice(idx, 1);
+    if (photoGallery.length === 0) {
+      activePhotoIdx = -1;
+      photoState.refPts = [];
+      photoState.zonePts = [];
+      photoState.cutPts = [];
+      renderPhotoGallery();
+      recalcCalibration();
+      return;
+    }
+    const nextIdx = Math.min(idx, photoGallery.length - 1);
+    activePhotoIdx = -1;
+    selectPhoto(nextIdx);
+  };
+
+  function addImageToGallery(img, src, name) {
+    syncActivePhotoFromState();
+    const item = {
+      id: Date.now() + Math.random(),
+      name: name || `Foto ${photoGallery.length + 1}`,
+      src,
+      img,
+      calMethod: 'persp',
+      refWcm: document.getElementById('refWcm').value || '45',
+      refHcm: document.getElementById('refHcm').value || '45',
+      refLineCm: document.getElementById('refLineCm').value || '82.5',
+      refPts: [],
+      zonePts: [],
+      cutPts: [],
+      measuredArea: 0,
+      measuredPerim: 0
+    };
+    photoGallery.push(item);
+    selectPhoto(photoGallery.length - 1);
+  }
+
+  function loadImageOnCanvas(img, name) {
+    addImageToGallery(img, img.src, name);
+  }
+
+  function handleFilesUpload(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type.startsWith('image/'));
+    if (!files.length) return;
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => addImageToGallery(img, e.target.result, file.name.replace(/\.[^.]+$/, ''));
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  document.getElementById('photoInput').addEventListener('change', e => { handleFilesUpload(e.target.files); e.target.value = ''; });
+  document.getElementById('photoInputEmpty').addEventListener('change', e => { handleFilesUpload(e.target.files); e.target.value = ''; });
 
   function generateDemoPhoto() {
     const c = document.createElement('canvas');
