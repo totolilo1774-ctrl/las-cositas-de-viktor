@@ -495,6 +495,20 @@
               </div>
             </div>
 
+            <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:var(--radius-sm);padding:10px;margin-bottom:12px;">
+              <div style="font-size:11.5px;font-weight:700;color:var(--ink-secondary);margin-bottom:6px;">📏 Cálculo rápido (si sabes Largo × Ancho)</div>
+              <div class="input-row">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Largo (m)</label>
+                  <input type="number" step="0.05" min="0" class="input mono" id="quickLenM" placeholder="Ej. 4.50" />
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Ancho (m)</label>
+                  <input type="number" step="0.05" min="0" class="input mono" id="quickWidM" placeholder="Ej. 3.20" />
+                </div>
+              </div>
+            </div>
+
             <div class="field">
               <label>Nombre de la estancia</label>
               <input type="text" class="input" id="roomNameInput" placeholder="Ej. Salón, Pasillo, Dormitorio 1..." value="Salón" />
@@ -1155,7 +1169,7 @@
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(photoState.img, 0, 0, w, h);
 
-    const rHandle = Math.max(7, w / 110);
+    const rHandle = Math.max(12, w / 48);
     const fontPx = Math.max(12, Math.round(w / 62));
 
     // Draw Zone Polygon (clean fill + centered m² badge)
@@ -1335,17 +1349,33 @@
 
   function addImageToGallery(img, src, name, defaultMethod) {
     syncActivePhotoFromState();
+    const maxDim = 900;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const cw = Math.round(img.width * scale);
+    const ch = Math.round(img.height * scale);
+    const method = defaultMethod || '2pt';
+    const preRef = method === '2pt'
+      ? [{ x: Math.round(cw * 0.35), y: Math.round(ch * 0.28) }, { x: Math.round(cw * 0.65), y: Math.round(ch * 0.28) }]
+      : [];
+    const preZone = method === '2pt'
+      ? [
+          { x: Math.round(cw * 0.22), y: Math.round(ch * 0.45) },
+          { x: Math.round(cw * 0.78), y: Math.round(ch * 0.45) },
+          { x: Math.round(cw * 0.85), y: Math.round(ch * 0.85) },
+          { x: Math.round(cw * 0.15), y: Math.round(ch * 0.85) }
+        ]
+      : [];
     const item = {
       id: Date.now() + Math.random(),
       name: name || `Foto ${photoGallery.length + 1}`,
       src,
       img,
-      calMethod: defaultMethod || '2pt',
+      calMethod: method,
       refWcm: document.getElementById('refWcm').value || '45',
       refHcm: document.getElementById('refHcm').value || '45',
       refLineCm: document.getElementById('refLineCm').value || '82.5',
-      refPts: [],
-      zonePts: [],
+      refPts: preRef,
+      zonePts: preZone,
       cutPts: [],
       measuredArea: 0,
       measuredPerim: 0
@@ -1521,7 +1551,7 @@
   }
 
   function findNearbyHandle(pt) {
-    const thr = Math.max(14, photoCanvas.width / 50);
+    const thr = Math.max(28, photoCanvas.width / 15);
     const lists = [
       ['refPts', photoState.refPts],
       ['zonePts', photoState.zonePts],
@@ -1582,14 +1612,30 @@
 
   photoCanvas.addEventListener('pointermove', (e) => {
     if (!photoState.dragging) return;
-    const pt = getCanvasCoords(e.clientX, e.clientY);
+    const yShift = e.pointerType === 'touch' ? -28 : 0;
+    const pt = getCanvasCoords(e.clientX, e.clientY + yShift);
     const arr = photoState[photoState.dragging.listName];
     arr[photoState.dragging.index] = {
       x: Math.max(0, Math.min(photoCanvas.width, pt.x)),
       y: Math.max(0, Math.min(photoCanvas.height, pt.y))
     };
-    showLoupe(arr[photoState.dragging.index], e.clientX, e.clientY, pt.rect);
+    showLoupe(arr[photoState.dragging.index], e.clientX, e.clientY + yShift, pt.rect);
     recalcCalibration();
+  });
+
+  ['quickLenM', 'quickWidM'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const L = parseFloat(document.getElementById('quickLenM').value) || 0;
+      const W = parseFloat(document.getElementById('quickWidM').value) || 0;
+      if (L > 0 && W > 0) {
+        const a = L * W;
+        const p = 2 * (L + W);
+        document.getElementById('roomAreaInput').value = a.toFixed(2);
+        document.getElementById('roomPerimInput').value = p.toFixed(2);
+        document.getElementById('measuredAreaVal').textContent = fmtNum(a, 2) + ' m²';
+        document.getElementById('measuredPerimVal').textContent = fmtNum(p, 2) + ' ml';
+      }
+    });
   });
 
   photoCanvas.addEventListener('pointerup', () => {
