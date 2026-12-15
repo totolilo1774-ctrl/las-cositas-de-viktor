@@ -691,7 +691,7 @@
           <hr style="border:none;border-top:1px solid var(--border-light);margin:14px 0;" />
 
           <div class="card-title" style="font-size:14.5px;margin-bottom:10px;">🧱 Complementos de material</div>
-          <div class="input-row-3">
+          <div class="input-row">
             <div class="field">
               <label>Incluir Rodapié</label>
               <select class="select" id="incSkirting">
@@ -699,6 +699,12 @@
                 <option value="no">No incluir rodapié</option>
               </select>
             </div>
+            <div class="field">
+              <label>Largo por pieza rodapié (m)</label>
+              <input type="number" step="0.05" min="0.1" class="input mono" id="skirtingPieceM" value="0.60" />
+            </div>
+          </div>
+          <div class="input-row">
             <div class="field">
               <label>Precio rodapié (€/ml)</label>
               <input type="number" step="0.01" min="0" class="input mono" id="skirtingPriceMl" value="6.95" />
@@ -1057,6 +1063,7 @@
     matBoxM2: 1.44,
     matWastePct: 10,
     incSkirting: true,
+    skirtingPieceM: 0.60,
     skirtingPriceMl: 6.95,
     subMatPriceM2: 5.50,
     profileQty: 1,
@@ -1916,6 +1923,8 @@
       state.matName = sub.label;
       matNameEl.value = sub.label;
     }
+    state.skirtingPieceM = state.family === 'ceramico' ? 0.60 : 2.25;
+    document.getElementById('skirtingPieceM').value = state.skirtingPieceM.toFixed(2);
     document.getElementById('matPriceM2').value = sub.defaultPrice;
     document.getElementById('matBoxM2').value = sub.boxM2;
     document.getElementById('matWastePct').value = sub.waste;
@@ -1964,7 +1973,7 @@
     });
   });
 
-  ['matName', 'matPriceM2', 'matBoxM2', 'matWastePct', 'incSkirting', 'skirtingPriceMl', 'subMatPriceM2', 'profileQty', 'profilePrice'].forEach(id => {
+  ['matName', 'matPriceM2', 'matBoxM2', 'matWastePct', 'incSkirting', 'skirtingPieceM', 'skirtingPriceMl', 'subMatPriceM2', 'profileQty', 'profilePrice'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => {
       const matNameEl = document.getElementById('matName');
       if (id === 'matName') matNameEl.dataset.custom = matNameEl.value.trim() ? '1' : '';
@@ -1973,6 +1982,7 @@
       state.matBoxM2 = Math.max(0.01, parseFloat(document.getElementById('matBoxM2').value) || 1);
       state.matWastePct = Math.max(0, parseFloat(document.getElementById('matWastePct').value) || 0);
       state.incSkirting = document.getElementById('incSkirting').value === 'yes';
+      state.skirtingPieceM = Math.max(0.1, parseFloat(document.getElementById('skirtingPieceM').value) || 2.25);
       state.skirtingPriceMl = parseFloat(document.getElementById('skirtingPriceMl').value) || 0;
       state.subMatPriceM2 = parseFloat(document.getElementById('subMatPriceM2').value) || 0;
       state.profileQty = parseInt(document.getElementById('profileQty').value, 10) || 0;
@@ -1988,11 +1998,13 @@
     const boxes = netM2 > 0 ? Math.ceil(grossM2 / state.matBoxM2) : 0;
     const billedM2 = boxes * state.matBoxM2;
     const floorCost = billedM2 * state.matPriceM2;
-    const skirtingCost = state.incSkirting ? perimMl * state.skirtingPriceMl : 0;
+    const skirtingPieces = (state.incSkirting && perimMl > 0) ? Math.ceil(perimMl / state.skirtingPieceM) : 0;
+    const skirtingBilledMl = skirtingPieces * state.skirtingPieceM;
+    const skirtingCost = state.incSkirting ? skirtingBilledMl * state.skirtingPriceMl : 0;
     const subMatCost = netM2 * state.subMatPriceM2;
     const profileCost = state.profileQty * state.profilePrice;
     const total = floorCost + skirtingCost + subMatCost + profileCost;
-    return { netM2, perimMl, grossM2, boxes, billedM2, floorCost, skirtingCost, subMatCost, profileCost, total };
+    return { netM2, perimMl, grossM2, boxes, billedM2, floorCost, skirtingPieces, skirtingBilledMl, skirtingCost, subMatCost, profileCost, total };
   }
 
   function updateMaterialSummary() {
@@ -2005,7 +2017,7 @@
 
     document.getElementById('matSummaryDetails').innerHTML = `
       <div>• <strong>Suelo:</strong> ${m.boxes} cajas × ${fmtNum(state.matBoxM2, 2)} m² = ${fmtNum(m.billedM2, 2)} m² → <strong>${fmtEur(m.floorCost)}</strong></div>
-      ${state.incSkirting ? `<div>• <strong>Rodapié:</strong> ${fmtNum(m.perimMl, 1)} ml × ${fmtEur(state.skirtingPriceMl)} → <strong>${fmtEur(m.skirtingCost)}</strong></div>` : ''}
+      ${state.incSkirting ? `<div>• <strong>Rodapiés necesarios:</strong> <strong>${m.skirtingPieces} piezas</strong> (de ${fmtNum(state.skirtingPieceM, 2)} m = ${fmtNum(m.skirtingBilledMl, 2)} ml para ${fmtNum(m.perimMl, 1)} ml de perímetro) → <strong>${fmtEur(m.skirtingCost)}</strong></div>` : ''}
       ${state.subMatPriceM2 > 0 ? `<div>• <strong>${state.family === 'ceramico' ? 'Cemento cola + junta' : 'Base aislante / adhesivo'}:</strong> ${fmtNum(m.netM2, 2)} m² → <strong>${fmtEur(m.subMatCost)}</strong></div>` : ''}
       ${state.profileQty > 0 ? `<div>• <strong>Perfiles remate:</strong> ${state.profileQty} ud → <strong>${fmtEur(m.profileCost)}</strong></div>` : ''}
     `;
@@ -2344,7 +2356,7 @@
             <td class="right mono">${fmtEur(state.matPriceM2)}</td>
             <td class="right mono"><strong>${fmtEur(mat.floorCost)}</strong></td>
           </tr>
-          ${state.incSkirting ? `<tr><td>Rodapié a juego</td><td class="right mono">${fmtNum(mat.perimMl, 1)} ml</td><td class="right mono">${fmtEur(state.skirtingPriceMl)}</td><td class="right mono"><strong>${fmtEur(mat.skirtingCost)}</strong></td></tr>` : ''}
+          ${state.incSkirting ? `<tr><td>Rodapié a juego (${mat.skirtingPieces} piezas × ${fmtNum(state.skirtingPieceM, 2)} m)</td><td class="right mono">${fmtNum(mat.skirtingBilledMl, 2)} ml</td><td class="right mono">${fmtEur(state.skirtingPriceMl)}</td><td class="right mono"><strong>${fmtEur(mat.skirtingCost)}</strong></td></tr>` : ''}
           ${state.subMatPriceM2 > 0 ? `<tr><td>${state.family === 'ceramico' ? 'Cemento cola y material de rejuntado' : 'Base aislante / adhesivo'}</td><td class="right mono">${fmtNum(mat.netM2, 2)} m²</td><td class="right mono">${fmtEur(state.subMatPriceM2)}</td><td class="right mono"><strong>${fmtEur(mat.subMatCost)}</strong></td></tr>` : ''}
           ${state.profileQty > 0 ? `<tr><td>Perfiles de transición y remate</td><td class="right mono">${state.profileQty} ud</td><td class="right mono">${fmtEur(state.profilePrice)}</td><td class="right mono"><strong>${fmtEur(mat.profileCost)}</strong></td></tr>` : ''}
           <tr class="cat"><td colspan="4">Instalación y Trabajos Previos</td></tr>
