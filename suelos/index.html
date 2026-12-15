@@ -607,6 +607,11 @@
             </div>
           </div>
 
+          <div class="field">
+            <label>Modelo actual Leroy Merlin (selección rápida o personalizado)</label>
+            <select class="select" id="lmModelSelect"></select>
+          </div>
+
           <div class="input-row">
             <div class="field">
               <label>Subtipo / Formato</label>
@@ -884,6 +889,38 @@
       { id: 'vin-spc', label: 'Vinílico SPC Clic con base integrada', defaultPrice: 27.95, boxM2: 2.20, waste: 8, subMat: 0.00, defaultTariffId: 'INST-VIN-SPC' },
       { id: 'vin-adh', label: 'Vinílico loseta / lama autoadhesiva', defaultPrice: 16.95, boxM2: 2.20, waste: 8, subMat: 2.00, defaultTariffId: 'INST-VIN-ADH' },
       { id: 'vin-roll', label: 'Vinílico en rollo (2m / 4m ancho)', defaultPrice: 12.95, boxM2: 4.00, waste: 10, subMat: 2.50, defaultTariffId: 'INST-VIN-ROLL' }
+    ]
+  };
+
+  const LM_MODELS = {
+    ceramico: [
+      { id: 'lm-cer-mineral', name: 'Artens Mineral Cemento Gris 60×60 cm (Ref. 81903320)', subtypeId: 'cer-std', price: 19.95, boxM2: 1.44 },
+      { id: 'lm-cer-ingenio', name: 'Artens Ingenio Crema 60,8×60,8 cm Int/Ext (Ref. 83546904)', subtypeId: 'cer-std', price: 16.95, boxM2: 1.48 },
+      { id: 'lm-cer-shala', name: 'Artens Shala Beige Mate 60,8×60,8 cm (Ref. 91656733)', subtypeId: 'cer-std', price: 15.95, boxM2: 1.48 },
+      { id: 'lm-cer-caletta', name: 'Artens Caletta Gris Antracita 30×60 cm C3', subtypeId: 'cer-std', price: 17.95, boxM2: 1.26 },
+      { id: 'lm-cer-martins120', name: 'Artens Martins Cemento Gris 60×120 cm (Ref. 19483485)', subtypeId: 'cer-gf', price: 29.95, boxM2: 1.44 },
+      { id: 'lm-cer-martins75', name: 'Artens Martins Cemento Arena 75×75 cm (Ref. 19483121)', subtypeId: 'cer-gf', price: 26.95, boxM2: 1.69 },
+      { id: 'lm-cer-managua', name: 'Artens Managua Efecto Madera Haya 20×120 cm', subtypeId: 'cer-mad', price: 22.95, boxM2: 1.20 },
+      { id: 'lm-cer-bstone', name: 'Artens B Stone Exterior 2cm C3 60,5×60,5 cm (Ref. 87812681)', subtypeId: 'cer-gf', price: 34.95, boxM2: 0.73 }
+    ],
+    laminado: [
+      { id: 'lm-lam-elche', name: 'Artens Intenso Elche XXL 8mm AC5 (NAT330)', subtypeId: 'lam-ac5', price: 17.95, boxM2: 2.13 },
+      { id: 'lm-lam-merida', name: 'Artens Intenso Mérida 10mm AC5 Madera Natural (Ref. 81872210)', subtypeId: 'lam-ac5', price: 21.95, boxM2: 1.86 },
+      { id: 'lm-lam-elvas', name: 'Artens Intenso Elvas 10mm AC5 (MOD000)', subtypeId: 'lam-ac5', price: 20.95, boxM2: 1.86 },
+      { id: 'lm-lam-finfloor', name: 'Finfloor Original V4 8mm AC5 Roble Vintage / Crescendo', subtypeId: 'lam-ac5', price: 22.95, boxM2: 2.13 },
+      { id: 'lm-lam-quickstep', name: 'Quick-Step Impressive Design 8mm AC4/32 Hidrófugo', subtypeId: 'lam-hid', price: 32.95, boxM2: 1.84 },
+      { id: 'lm-lam-forte', name: 'Artens Forte 8mm AC4 Roble Natural', subtypeId: 'lam-ac4', price: 13.95, boxM2: 2.22 }
+    ],
+    vinilico: [
+      { id: 'lm-vin-zaragoza', name: 'Artens Extrem Zaragoza SPC Clic 5,5mm Base Integrada', subtypeId: 'vin-spc', price: 27.95, boxM2: 2.20 },
+      { id: 'lm-vin-donana', name: 'Artens Extrem New Doñana SPC Clic 5,5mm (NAT345)', subtypeId: 'vin-spc', price: 28.95, boxM2: 2.20 },
+      { id: 'lm-vin-berelin', name: 'Artens Extrem Berelin SPC Clic 5,5mm Madera Natural', subtypeId: 'vin-spc', price: 28.95, boxM2: 2.20 },
+      { id: 'lm-vin-old', name: 'Artens Forte Old SPC Clic 4mm (Ref. 84509639)', subtypeId: 'vin-spc', price: 21.95, boxM2: 2.22 },
+      { id: 'lm-vin-seren', name: 'Artens Forte Seren Beige SPC Clic 4mm (Ref. 96048777)', subtypeId: 'vin-spc', price: 21.95, boxM2: 2.22 },
+      { id: 'lm-vin-gerflor-int', name: 'Gerflor Intenso SPC Clic Pecan / Sunny White (Ref. 94971746)', subtypeId: 'vin-spc', price: 24.99, boxM2: 2.00 },
+      { id: 'lm-vin-gerflor-55', name: 'Gerflor Rigid 55 Lock Acoustic 6mm', subtypeId: 'vin-spc', price: 34.95, boxM2: 1.80 },
+      { id: 'lm-vin-gerflor-senso', name: 'Gerflor Senso Clic Pietra Beige 4,2mm', subtypeId: 'vin-spc', price: 26.95, boxM2: 2.10 },
+      { id: 'lm-vin-adh', name: 'Artens Loseta Vinílica Autoadhesiva 2mm', subtypeId: 'vin-adh', price: 14.95, boxM2: 2.20 }
     ]
   };
 
@@ -1718,13 +1755,41 @@
   });
 
   // ==================== FLOORING & MATERIAL ====================
+  function populateLmModels() {
+    const sel = document.getElementById('lmModelSelect');
+    const models = LM_MODELS[state.family] || [];
+    sel.innerHTML = `<option value="">— Elegir modelo Leroy Merlin (${models.length} disponibles) —</option>` +
+      models.map(m => `<option value="${m.id}">${m.name} · ~${fmtEur(m.price)}/m²</option>`).join('');
+  }
+
   function populateSubtypes() {
     const sel = document.getElementById('matSubtype');
     const items = SUBTYPES[state.family];
     sel.innerHTML = items.map(it => `<option value="${it.id}">${it.label}</option>`).join('');
     state.subtypeId = items[0].id;
+    populateLmModels();
+    document.getElementById('matName').dataset.custom = '';
     applySubtypeDefaults(items[0]);
   }
+
+  document.getElementById('lmModelSelect').addEventListener('change', (e) => {
+    const models = LM_MODELS[state.family] || [];
+    const m = models.find(x => x.id === e.target.value);
+    if (!m) return;
+    const sub = SUBTYPES[state.family].find(x => x.id === m.subtypeId) || SUBTYPES[state.family][0];
+    document.getElementById('matSubtype').value = sub.id;
+    state.subtypeId = sub.id;
+    document.getElementById('matName').dataset.custom = '1';
+    applySubtypeDefaults(sub);
+    state.matName = m.name;
+    state.matPriceM2 = m.price;
+    state.matBoxM2 = m.boxM2;
+    document.getElementById('matName').value = m.name;
+    document.getElementById('matPriceM2').value = m.price;
+    document.getElementById('matBoxM2').value = m.boxM2;
+    updateMaterialSummary();
+    updateTopTotal();
+  });
 
   function applySubtypeDefaults(sub) {
     state.matPriceM2 = sub.defaultPrice;
