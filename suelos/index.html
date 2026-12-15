@@ -405,13 +405,13 @@
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px;">
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <span style="font-size:12px;font-weight:700;color:var(--ink-secondary);">Método:</span>
-                <button type="button" class="chip active" id="calMethodPersp" title="Corrige la inclinación de la foto usando 4 esquinas de una referencia rectangular">Perspectiva (4 puntos)</button>
-                <button type="button" class="chip" id="calMethod2pt" title="Para fotos rectas desde arriba o planos usando 1 línea conocida">Escala directa (2 puntos)</button>
+                <button type="button" class="chip active" id="calMethod2pt" title="Marca 2 puntos de una medida conocida (puerta, baldosa, metro)">Rápido (2 puntos)</button>
+                <button type="button" class="chip" id="calMethodPersp" title="Corrige la inclinación usando 4 esquinas de una baldosa o folio">Perspectiva (4 puntos)</button>
               </div>
               <span class="mono" style="font-size:11.5px;color:var(--lm-green);font-weight:700;" id="calStatusText">Sin calibrar</span>
             </div>
 
-            <div id="perspPresetsWrap">
+            <div id="perspPresetsWrap" class="hidden">
               <div class="chip-row" style="margin-bottom:6px;">
                 <button type="button" class="chip preset-ref" data-w="45" data-h="45">Baldosa 45×45</button>
                 <button type="button" class="chip preset-ref" data-w="60" data-h="60">Baldosa 60×60</button>
@@ -432,7 +432,7 @@
               </div>
             </div>
 
-            <div id="linePresetsWrap" class="hidden">
+            <div id="linePresetsWrap">
               <div class="chip-row" style="margin-bottom:6px;">
                 <button type="button" class="chip preset-line" data-len="82.5">Puerta 82,5 cm</button>
                 <button type="button" class="chip preset-line" data-len="72.5">Puerta 72,5 cm</button>
@@ -1134,30 +1134,10 @@
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(photoState.img, 0, 0, w, h);
 
-    // Draw perspective 1m grid if calibrated
-    if (photoState.calMethod === 'persp' && photoState.Hinv) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-      ctx.lineWidth = Math.max(1, w / 900);
-      for (let g = -6; g <= 10; g += 1) {
-        const p1 = applyH(photoState.Hinv, { x: g, y: -6 });
-        const p2 = applyH(photoState.Hinv, { x: g, y: 12 });
-        if (p1 && p2) {
-          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-        }
-        const q1 = applyH(photoState.Hinv, { x: -6, y: g });
-        const q2 = applyH(photoState.Hinv, { x: 12, y: g });
-        if (q1 && q2) {
-          ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
-        }
-      }
-      ctx.restore();
-    }
-
     const rHandle = Math.max(7, w / 110);
     const fontPx = Math.max(12, Math.round(w / 62));
 
-    // Draw Zone Polygon
+    // Draw Zone Polygon (clean fill + centered m² badge)
     if (photoState.zonePts.length > 0) {
       ctx.save();
       ctx.beginPath();
@@ -1170,21 +1150,23 @@
       ctx.stroke();
 
       const metrics = polygonMetrics(photoState.zonePts);
-      if (metrics.edges.length === photoState.zonePts.length) {
-        ctx.font = `700 ${fontPx}px "JetBrains Mono", monospace`;
-        metrics.edges.forEach((len, i) => {
-          const a = photoState.zonePts[i];
-          const b = photoState.zonePts[(i + 1) % photoState.zonePts.length];
-          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-          const label = fmtNum(len, 2) + 'm';
-          const tw = ctx.measureText(label).width;
-          ctx.fillStyle = 'rgba(23, 32, 27, 0.82)';
-          ctx.fillRect(mx - tw / 2 - 5, my - fontPx * 0.7, tw + 10, fontPx * 1.25);
-          ctx.fillStyle = '#fff';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, mx, my);
-        });
+      if (metrics.area > 0 && photoState.zonePts.length >= 3) {
+        const cx = photoState.zonePts.reduce((s, p) => s + p.x, 0) / photoState.zonePts.length;
+        const cy = photoState.zonePts.reduce((s, p) => s + p.y, 0) / photoState.zonePts.length;
+        const bigFont = Math.max(16, Math.round(w / 36));
+        ctx.font = `800 ${bigFont}px "JetBrains Mono", monospace`;
+        const cut = polygonMetrics(photoState.cutPts);
+        const areaText = fmtNum(Math.max(0, metrics.area - cut.area), 2) + ' m²';
+        const tw = ctx.measureText(areaText).width;
+        ctx.fillStyle = 'rgba(31, 107, 59, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(cx - tw / 2 - 12, cy - bigFont * 0.75, tw + 24, bigFont * 1.5, 8)
+                      : ctx.fillRect(cx - tw / 2 - 12, cy - bigFont * 0.75, tw + 24, bigFont * 1.5);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(areaText, cx, cy);
       }
       ctx.restore();
     }
@@ -1272,7 +1254,13 @@
         <div class="photo-thumb-meta">${escapeHtml(item.name)}</div>
         <div class="photo-thumb-m2" id="photo-m2-${idx}">${fmtNum(item.measuredArea, 2)} m²</div>
       </div>
-    `).join('');
+    `).join('') + `
+      <label class="photo-thumb" style="display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed;color:var(--lm-green);min-height:98px;" title="Añadir más fotografías">
+        <span style="font-size:20px;line-height:1;">+</span>
+        <span style="font-size:11px;font-weight:700;margin-top:4px;text-align:center;">Añadir foto</span>
+        <input type="file" accept="image/*" multiple hidden onchange="handleFilesUpload(this.files); this.value='';" />
+      </label>
+    `;
   }
 
   window.selectPhoto = function(idx) {
@@ -1324,14 +1312,14 @@
     selectPhoto(nextIdx);
   };
 
-  function addImageToGallery(img, src, name) {
+  function addImageToGallery(img, src, name, defaultMethod) {
     syncActivePhotoFromState();
     const item = {
       id: Date.now() + Math.random(),
       name: name || `Foto ${photoGallery.length + 1}`,
       src,
       img,
-      calMethod: 'persp',
+      calMethod: defaultMethod || '2pt',
       refWcm: document.getElementById('refWcm').value || '45',
       refHcm: document.getElementById('refHcm').value || '45',
       refLineCm: document.getElementById('refLineCm').value || '82.5',
@@ -1342,26 +1330,38 @@
       measuredPerim: 0
     };
     photoGallery.push(item);
-    selectPhoto(photoGallery.length - 1);
+    return photoGallery.length - 1;
   }
 
-  function loadImageOnCanvas(img, name) {
-    addImageToGallery(img, img.src, name);
+  function loadImageOnCanvas(img, name, defaultMethod) {
+    const idx = addImageToGallery(img, img.src, name, defaultMethod);
+    selectPhoto(idx);
   }
 
-  function handleFilesUpload(fileList) {
-    const files = Array.from(fileList || []).filter(f => f && f.type.startsWith('image/'));
+  window.handleFilesUpload = function(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && (!f.type || f.type.startsWith('image/')));
     if (!files.length) return;
-    files.forEach((file) => {
+    Promise.all(files.map(file => new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
-        img.onload = () => addImageToGallery(img, e.target.result, file.name.replace(/\.[^.]+$/, ''));
+        img.onload = () => resolve({ img, src: e.target.result, name: file.name.replace(/\.[^.]+$/, '') });
+        img.onerror = () => resolve(null);
         img.src = e.target.result;
       };
+      reader.onerror = () => resolve(null);
       reader.readAsDataURL(file);
+    }))).then(results => {
+      const valid = results.filter(Boolean);
+      if (!valid.length) return;
+      let firstNewIdx = -1;
+      valid.forEach((r, i) => {
+        const idx = addImageToGallery(r.img, r.src, r.name, '2pt');
+        if (i === 0) firstNewIdx = idx;
+      });
+      selectPhoto(firstNewIdx);
     });
-  }
+  };
   document.getElementById('photoInput').addEventListener('change', e => { handleFilesUpload(e.target.files); e.target.value = ''; });
   document.getElementById('photoInputEmpty').addEventListener('change', e => { handleFilesUpload(e.target.files); e.target.value = ''; });
 
@@ -1404,7 +1404,7 @@
 
     const img = new Image();
     img.onload = () => {
-      loadImageOnCanvas(img);
+      loadImageOnCanvas(img, 'Foto ejemplo', 'persp');
       // Pre-place 4 reference corners on a 2x2 tile block (90x90 cm) for instant demo
       document.getElementById('refWcm').value = '90';
       document.getElementById('refHcm').value = '90';
