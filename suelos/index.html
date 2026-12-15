@@ -314,6 +314,38 @@
       margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-light);
     }
 
+    .lm-combo { position: relative; }
+    .lm-combo-trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 13px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface); font-size: 13.5px; text-align: left; cursor: pointer;
+      box-shadow: var(--shadow-xs); transition: border-color .15s, box-shadow .15s;
+    }
+    .lm-combo-trigger:hover { border-color: var(--lm-green); }
+    .lm-combo-panel {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .lm-combo-search-wrap {
+      padding: 8px 10px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-light);
+    }
+    .lm-combo-list { max-height: 270px; overflow-y: auto; padding: 6px; }
+    .lm-combo-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 10px; border: none; background: transparent; border-radius: 8px;
+      text-align: left; cursor: pointer; transition: background .12s;
+    }
+    .lm-combo-item:hover { background: var(--bg-subtle); }
+    .lm-combo-item.selected { background: var(--lm-green-soft); }
+    .lm-combo-name { font-size: 13px; font-weight: 700; color: var(--ink-primary); line-height: 1.3; }
+    .lm-combo-meta { font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono); margin-top: 2px; }
+    .lm-combo-price {
+      flex-shrink: 0; padding: 3px 8px; border-radius: 999px;
+      background: var(--lm-green-soft); border: 1px solid var(--lm-green-border);
+      color: var(--lm-green); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+    }
+
     .hidden { display: none !important; }
 
     @media (max-width: 1024px) {
@@ -608,8 +640,19 @@
           </div>
 
           <div class="field">
-            <label>Modelo actual Leroy Merlin (selección rápida o personalizado)</label>
-            <select class="select" id="lmModelSelect"></select>
+            <label>Modelo actual Leroy Merlin (busca por nombre o referencia)</label>
+            <div class="lm-combo" id="lmCombo">
+              <button type="button" class="lm-combo-trigger" id="lmComboTrigger" aria-expanded="false">
+                <span id="lmComboLabel" style="font-weight:700;">— Elegir modelo Leroy Merlin —</span>
+                <span style="color:var(--ink-muted);font-size:12px;">▾</span>
+              </button>
+              <div class="lm-combo-panel hidden" id="lmComboPanel">
+                <div class="lm-combo-search-wrap">
+                  <input type="search" class="input" id="lmModelSearch" placeholder="🔍 Filtrar: Zaragoza, Artens, Finfloor, Gerflor, Mineral..." />
+                </div>
+                <div class="lm-combo-list" id="lmComboList"></div>
+              </div>
+            </div>
           </div>
 
           <div class="input-row">
@@ -897,30 +940,56 @@
       { id: 'lm-cer-mineral', name: 'Artens Mineral Cemento Gris 60×60 cm (Ref. 81903320)', subtypeId: 'cer-std', price: 19.95, boxM2: 1.44 },
       { id: 'lm-cer-ingenio', name: 'Artens Ingenio Crema 60,8×60,8 cm Int/Ext (Ref. 83546904)', subtypeId: 'cer-std', price: 16.95, boxM2: 1.48 },
       { id: 'lm-cer-shala', name: 'Artens Shala Beige Mate 60,8×60,8 cm (Ref. 91656733)', subtypeId: 'cer-std', price: 15.95, boxM2: 1.48 },
-      { id: 'lm-cer-caletta', name: 'Artens Caletta Gris Antracita 30×60 cm C3', subtypeId: 'cer-std', price: 17.95, boxM2: 1.26 },
+      { id: 'lm-cer-caletta', name: 'Artens Caletta Piedra Gris Antracita 30×60 cm C3', subtypeId: 'cer-std', price: 17.95, boxM2: 1.26 },
+      { id: 'lm-cer-velez', name: 'Artens Velez Cemento Grey 33,3×33,3 cm C3', subtypeId: 'cer-std', price: 13.95, boxM2: 1.33 },
+      { id: 'lm-cer-remix', name: 'Artens Remix Baldosa Gres Interior', subtypeId: 'cer-std', price: 14.95, boxM2: 1.44 },
       { id: 'lm-cer-martins120', name: 'Artens Martins Cemento Gris 60×120 cm (Ref. 19483485)', subtypeId: 'cer-gf', price: 29.95, boxM2: 1.44 },
       { id: 'lm-cer-martins75', name: 'Artens Martins Cemento Arena 75×75 cm (Ref. 19483121)', subtypeId: 'cer-gf', price: 26.95, boxM2: 1.69 },
+      { id: 'lm-cer-martins30', name: 'Artens Martins Cemento Arena 30×60 cm (Ref. 19482960)', subtypeId: 'cer-std', price: 19.95, boxM2: 1.26 },
       { id: 'lm-cer-managua', name: 'Artens Managua Efecto Madera Haya 20×120 cm', subtypeId: 'cer-mad', price: 22.95, boxM2: 1.20 },
       { id: 'lm-cer-bstone', name: 'Artens B Stone Exterior 2cm C3 60,5×60,5 cm (Ref. 87812681)', subtypeId: 'cer-gf', price: 34.95, boxM2: 0.73 }
     ],
     laminado: [
-      { id: 'lm-lam-elche', name: 'Artens Intenso Elche XXL 8mm AC5 (NAT330)', subtypeId: 'lam-ac5', price: 17.95, boxM2: 2.13 },
-      { id: 'lm-lam-merida', name: 'Artens Intenso Mérida 10mm AC5 Madera Natural (Ref. 81872210)', subtypeId: 'lam-ac5', price: 21.95, boxM2: 1.86 },
-      { id: 'lm-lam-elvas', name: 'Artens Intenso Elvas 10mm AC5 (MOD000)', subtypeId: 'lam-ac5', price: 20.95, boxM2: 1.86 },
-      { id: 'lm-lam-finfloor', name: 'Finfloor Original V4 8mm AC5 Roble Vintage / Crescendo', subtypeId: 'lam-ac5', price: 22.95, boxM2: 2.13 },
-      { id: 'lm-lam-quickstep', name: 'Quick-Step Impressive Design 8mm AC4/32 Hidrófugo', subtypeId: 'lam-hid', price: 32.95, boxM2: 1.84 },
-      { id: 'lm-lam-forte', name: 'Artens Forte 8mm AC4 Roble Natural', subtypeId: 'lam-ac4', price: 13.95, boxM2: 2.22 }
+      { id: 'lm-lam-zaragoza', name: 'Artens Extrem Zaragoza 8mm AC5 100h agua (Ref. 96516192)', subtypeId: 'lam-hid', price: 15.99, boxM2: 2.32 },
+      { id: 'lm-lam-zaragoza-xxl', name: 'Artens Extrem Zaragoza XXL 8mm AC5 100h agua (NAT340)', subtypeId: 'lam-hid', price: 17.99, boxM2: 2.13 },
+      { id: 'lm-lam-jaen', name: 'Artens Extrem Jaén 8mm AC5 100h agua (OSC420)', subtypeId: 'lam-hid', price: 15.99, boxM2: 2.32 },
+      { id: 'lm-lam-macassar', name: 'Artens Extrem Macassar 8mm AC5 100h agua (GR135)', subtypeId: 'lam-hid', price: 15.99, boxM2: 2.32 },
+      { id: 'lm-lam-macassar-xxl', name: 'Artens Extrem Macassar XXL 10mm AC5 (GR135)', subtypeId: 'lam-hid', price: 19.99, boxM2: 1.86 },
+      { id: 'lm-lam-avila', name: 'Artens Extrem Ávila 10mm AC5 100h agua (Ref. 85235847)', subtypeId: 'lam-hid', price: 19.99, boxM2: 1.86 },
+      { id: 'lm-lam-huelva', name: 'Artens Extrem Huelva 10mm AC5 100h agua (NAT375)', subtypeId: 'lam-hid', price: 19.99, boxM2: 1.86 },
+      { id: 'lm-lam-vitoria', name: 'Artens Extrem Vitoria 8mm AC5 100h agua (NAT325)', subtypeId: 'lam-hid', price: 15.99, boxM2: 2.32 },
+      { id: 'lm-lam-teruel', name: 'Artens Extrem Teruel 8mm AC5 100h agua (NAT380)', subtypeId: 'lam-hid', price: 15.99, boxM2: 2.32 },
+      { id: 'lm-lam-telde', name: 'Artens Extrem Telde 8mm AC5 100h agua (BG220)', subtypeId: 'lam-hid', price: 15.99, boxM2: 2.32 },
+      { id: 'lm-lam-quijorna', name: 'Artens Extrem Quijorna 10mm AC5 100h agua (NAT380)', subtypeId: 'lam-hid', price: 19.99, boxM2: 1.86 },
+      { id: 'lm-lam-tarifa', name: 'Artens Extrem Tarifa 8mm / XXL 10mm AC5 (NAT305)', subtypeId: 'lam-hid', price: 17.99, boxM2: 2.13 },
+      { id: 'lm-lam-espiga', name: 'Artens Extrem Espiga Casual 8mm AC6 100h agua (NAT340)', subtypeId: 'lam-hid', price: 24.95, boxM2: 1.80 },
+      { id: 'lm-lam-elche', name: 'Artens Intenso Elche / Elche XXL 8mm AC5 (NAT330)', subtypeId: 'lam-ac5', price: 14.99, boxM2: 2.13 },
+      { id: 'lm-lam-merida', name: 'Artens Intenso Mérida 10mm AC5 24h agua (Ref. 81872210)', subtypeId: 'lam-ac5', price: 17.99, boxM2: 1.86 },
+      { id: 'lm-lam-elvas', name: 'Artens Intenso Elvas 10mm AC5 (MOD000)', subtypeId: 'lam-ac5', price: 17.99, boxM2: 1.86 },
+      { id: 'lm-lam-dunmor', name: 'Artens Intenso New Dunmor 8mm AC5 (Ref. 92449861)', subtypeId: 'lam-ac5', price: 9.90, boxM2: 1.99 },
+      { id: 'lm-lam-brits', name: 'Artens Intenso Brits 8mm AC5 (Ref. 82659791)', subtypeId: 'lam-ac5', price: 9.90, boxM2: 1.99 },
+      { id: 'lm-lam-antao', name: 'Artens Intenso Antao 8mm AC5 (Ref. 85631280)', subtypeId: 'lam-ac5', price: 11.99, boxM2: 2.32 },
+      { id: 'lm-lam-ondara', name: 'Artens Intenso Ondara 10mm AC5 Gris (Ref. 90735770)', subtypeId: 'lam-ac5', price: 14.99, boxM2: 1.80 },
+      { id: 'lm-lam-granada', name: 'Artens Intenso Granada / Malte / Messina / Logroño / Irún 8mm AC5', subtypeId: 'lam-ac5', price: 13.99, boxM2: 2.32 },
+      { id: 'lm-lam-tavira', name: 'Artens Intenso New Tavira / Newcastle 8mm AC5', subtypeId: 'lam-ac5', price: 15.99, boxM2: 2.32 },
+      { id: 'lm-lam-forte', name: 'Artens Forte Revia / Melio / Okera / Candura 8mm AC4', subtypeId: 'lam-ac4', price: 11.99, boxM2: 2.22 },
+      { id: 'lm-lam-forte7', name: 'Artens Forte7 Sevilla / Gris / Roble 7mm AC4-AC5', subtypeId: 'lam-ac4', price: 9.99, boxM2: 2.40 },
+      { id: 'lm-lam-devon', name: 'Artens Medio Devon Natural (Ref. 81872173)', subtypeId: 'lam-ac4', price: 7.49, boxM2: 2.58 },
+      { id: 'lm-lam-finfloor', name: 'Finfloor Original V4 8mm AC5 (Crescendo / Egeo / Vintage / Magari / Sonata / Paramount)', subtypeId: 'lam-ac5', price: 28.06, boxM2: 2.06 },
+      { id: 'lm-lam-quickstep', name: 'Quick-Step Impressive Design 8mm AC4/32 Espiga / Hidrófugo', subtypeId: 'lam-hid', price: 32.95, boxM2: 1.84 }
     ],
     vinilico: [
-      { id: 'lm-vin-zaragoza', name: 'Artens Extrem Zaragoza SPC Clic 5,5mm Base Integrada', subtypeId: 'vin-spc', price: 27.95, boxM2: 2.20 },
-      { id: 'lm-vin-donana', name: 'Artens Extrem New Doñana SPC Clic 5,5mm (NAT345)', subtypeId: 'vin-spc', price: 28.95, boxM2: 2.20 },
-      { id: 'lm-vin-berelin', name: 'Artens Extrem Berelin SPC Clic 5,5mm Madera Natural', subtypeId: 'vin-spc', price: 28.95, boxM2: 2.20 },
-      { id: 'lm-vin-old', name: 'Artens Forte Old SPC Clic 4mm (Ref. 84509639)', subtypeId: 'vin-spc', price: 21.95, boxM2: 2.22 },
-      { id: 'lm-vin-seren', name: 'Artens Forte Seren Beige SPC Clic 4mm (Ref. 96048777)', subtypeId: 'vin-spc', price: 21.95, boxM2: 2.22 },
-      { id: 'lm-vin-gerflor-int', name: 'Gerflor Intenso SPC Clic Pecan / Sunny White (Ref. 94971746)', subtypeId: 'vin-spc', price: 24.99, boxM2: 2.00 },
-      { id: 'lm-vin-gerflor-55', name: 'Gerflor Rigid 55 Lock Acoustic 6mm', subtypeId: 'vin-spc', price: 34.95, boxM2: 1.80 },
+      { id: 'lm-vin-zaragoza', name: 'Artens Extrem Zaragoza SPC Clic 5,5mm Base Integrada (NAT340)', subtypeId: 'vin-spc', price: 22.99, boxM2: 1.54 },
+      { id: 'lm-vin-berlin', name: 'Artens Extrem Berlín SPC Clic 5,5mm Base Integrada', subtypeId: 'vin-spc', price: 24.99, boxM2: 1.54 },
+      { id: 'lm-vin-bahia', name: 'Artens Extrem Bahía SPC Clic 5,5mm Base Integrada (BL000)', subtypeId: 'vin-spc', price: 24.99, boxM2: 1.54 },
+      { id: 'lm-vin-donana', name: 'Artens Extrem New Doñana / Blush / Canellia / Cabires / Berelin 5,5mm', subtypeId: 'vin-spc', price: 26.95, boxM2: 1.54 },
+      { id: 'lm-vin-primary', name: 'Artens Extrem Primary SPC Clic 5mm Base Integrada (NAT375)', subtypeId: 'vin-spc', price: 21.95, boxM2: 1.80 },
+      { id: 'lm-vin-old', name: 'Artens Forte Old / Elin / Lakos / Seren Beige SPC Clic 4mm (Ref. 84509639 / 96048777)', subtypeId: 'vin-spc', price: 19.95, boxM2: 2.22 },
+      { id: 'lm-vin-gerflor-int', name: 'Gerflor Intenso SPC Clic Pecan / Sunny White / Meadow (Ref. 94971746)', subtypeId: 'vin-spc', price: 24.99, boxM2: 2.00 },
+      { id: 'lm-vin-gerflor-55', name: 'Gerflor Rigid 55 Lock Acoustic Viajo Grey 6mm', subtypeId: 'vin-spc', price: 34.95, boxM2: 1.80 },
       { id: 'lm-vin-gerflor-senso', name: 'Gerflor Senso Clic Pietra Beige 4,2mm', subtypeId: 'vin-spc', price: 26.95, boxM2: 2.10 },
-      { id: 'lm-vin-adh', name: 'Artens Loseta Vinílica Autoadhesiva 2mm', subtypeId: 'vin-adh', price: 14.95, boxM2: 2.20 }
+      { id: 'lm-vin-tarkett', name: 'Tarkett Vinílico SPC Clic / Rollo Melbourne 3m', subtypeId: 'vin-spc', price: 25.95, boxM2: 2.00 },
+      { id: 'lm-vin-sadema', name: 'Artens Sadema Autoadhesivo Madera Natural (NAT375-035)', subtypeId: 'vin-adh', price: 14.95, boxM2: 2.20 }
     ]
   };
 
@@ -1755,27 +1824,69 @@
   });
 
   // ==================== FLOORING & MATERIAL ====================
+  let selectedLmModelId = '';
+
   function populateLmModels() {
-    const sel = document.getElementById('lmModelSelect');
-    const models = LM_MODELS[state.family] || [];
-    sel.innerHTML = `<option value="">— Elegir modelo Leroy Merlin (${models.length} disponibles) —</option>` +
-      models.map(m => `<option value="${m.id}">${m.name} · ~${fmtEur(m.price)}/m²</option>`).join('');
+    const listEl = document.getElementById('lmComboList');
+    const labelEl = document.getElementById('lmComboLabel');
+    const q = (document.getElementById('lmModelSearch')?.value || '').trim().toLowerCase();
+    const allModels = LM_MODELS[state.family] || [];
+    const models = q ? allModels.filter(m => m.name.toLowerCase().includes(q)) : allModels;
+
+    const activeModel = allModels.find(m => m.id === selectedLmModelId);
+    labelEl.innerHTML = activeModel
+      ? `<strong>${escapeHtml(activeModel.name)}</strong> <span style="color:var(--lm-green);font-family:var(--font-mono);font-size:12px;">(${fmtEur(activeModel.price)}/m²)</span>`
+      : `<span style="color:var(--ink-secondary);font-weight:600;">— Elegir modelo Leroy Merlin (${allModels.length} disponibles) —</span>`;
+
+    listEl.innerHTML = models.length
+      ? models.map(m => `
+          <button type="button" class="lm-combo-item ${m.id === selectedLmModelId ? 'selected' : ''}" onclick="selectLmModel('${m.id}')">
+            <div>
+              <div class="lm-combo-name"><strong>${escapeHtml(m.name)}</strong></div>
+              <div class="lm-combo-meta">Caja: ${fmtNum(m.boxM2, 2)} m²</div>
+            </div>
+            <span class="lm-combo-price">${fmtEur(m.price)}/m²</span>
+          </button>
+        `).join('')
+      : `<div style="padding:14px;text-align:center;font-size:12.5px;color:var(--ink-muted);">No hay modelos que coincidan con "${escapeHtml(q)}"</div>`;
   }
+
+  document.getElementById('lmComboTrigger').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const panel = document.getElementById('lmComboPanel');
+    const isOpen = !panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', isOpen);
+    document.getElementById('lmComboTrigger').setAttribute('aria-expanded', String(!isOpen));
+    if (!isOpen) setTimeout(() => document.getElementById('lmModelSearch').focus(), 40);
+  });
+
+  document.addEventListener('click', (e) => {
+    const combo = document.getElementById('lmCombo');
+    if (combo && !combo.contains(e.target)) {
+      document.getElementById('lmComboPanel').classList.add('hidden');
+      document.getElementById('lmComboTrigger').setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.getElementById('lmModelSearch').addEventListener('input', populateLmModels);
 
   function populateSubtypes() {
     const sel = document.getElementById('matSubtype');
     const items = SUBTYPES[state.family];
     sel.innerHTML = items.map(it => `<option value="${it.id}">${it.label}</option>`).join('');
     state.subtypeId = items[0].id;
+    selectedLmModelId = '';
+    if (document.getElementById('lmModelSearch')) document.getElementById('lmModelSearch').value = '';
     populateLmModels();
     document.getElementById('matName').dataset.custom = '';
     applySubtypeDefaults(items[0]);
   }
 
-  document.getElementById('lmModelSelect').addEventListener('change', (e) => {
+  window.selectLmModel = function(id) {
     const models = LM_MODELS[state.family] || [];
-    const m = models.find(x => x.id === e.target.value);
+    const m = models.find(x => x.id === id);
     if (!m) return;
+    selectedLmModelId = id;
     const sub = SUBTYPES[state.family].find(x => x.id === m.subtypeId) || SUBTYPES[state.family][0];
     document.getElementById('matSubtype').value = sub.id;
     state.subtypeId = sub.id;
@@ -1787,9 +1898,12 @@
     document.getElementById('matName').value = m.name;
     document.getElementById('matPriceM2').value = m.price;
     document.getElementById('matBoxM2').value = m.boxM2;
+    document.getElementById('lmComboPanel').classList.add('hidden');
+    document.getElementById('lmComboTrigger').setAttribute('aria-expanded', 'false');
+    populateLmModels();
     updateMaterialSummary();
     updateTopTotal();
-  });
+  };
 
   function applySubtypeDefaults(sub) {
     state.matPriceM2 = sub.defaultPrice;
