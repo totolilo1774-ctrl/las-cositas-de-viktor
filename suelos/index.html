@@ -1,0 +1,2205 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f6b3b" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="Las Cositas de Viktor — Calculadora profesional de suelos cerámicos, laminados y vinílicos: mide los m² desde la foto del cliente y calcula tarifas de instalación y materiales." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title>Las Cositas de Viktor — Suelos Cerámico, Laminado y Vinílico</title>
+  <style>
+    :root {
+      --lm-green: #1f6b3b;
+      --lm-green-bright: #2e854b;
+      --lm-green-soft: #ebf5ee;
+      --lm-green-border: #c5e2ce;
+      --accent-warm: #c96f2d;
+      --accent-warm-soft: #fdf2e9;
+      --accent-warm-border: #f2cfb3;
+      --bg-app: #f6f4ef;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1efe9;
+      --bg-elevated: #fcfbf8;
+      --ink-primary: #17201b;
+      --ink-secondary: #4a5750;
+      --ink-muted: #76847c;
+      --border-light: #e6e3db;
+      --border-strong: #cfcbbd;
+      --warn-bg: #fff8e6;
+      --warn-ink: #8a5a00;
+      --warn-border: #efd595;
+      --danger-bg: #fdeeee;
+      --danger-ink: #b42318;
+      --danger-border: #f5c2c0;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-xs: 0 1px 2px #17201b0a;
+      --shadow-sm: 0 2px 8px #17201b0d, 0 1px 2px #17201b08;
+      --shadow-md: 0 10px 28px #17201b14, 0 2px 6px #17201b0a;
+      --shadow-lg: 0 22px 50px #17201b29;
+      --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: radial-gradient(1200px 600px at 15% -10%, #fff 0%, var(--bg-app) 62%, #efece4 100%);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      background-attachment: fixed;
+      line-height: 1.5;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    button, input, select, textarea { color: var(--ink-primary); font-family: inherit; }
+
+    @keyframes stepFadeIn {
+      0% { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-enter { animation: .24s cubic-bezier(.22, 1, .36, 1) stepFadeIn; }
+
+    .app-shell { display: flex; flex-direction: column; min-height: 100dvh; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: #ffffffe6;
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid #e6e3dbe6;
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; text-decoration: none; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(145deg, #277d47 0%, #17542d 100%);
+      color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 14px;
+      display: grid; place-items: center; letter-spacing: -.02em;
+      box-shadow: 0 4px 12px #1f6b3b47; flex-shrink: 0;
+    }
+    .brand-title { font-family: var(--font-display); font-weight: 800; font-size: 16px; letter-spacing: -.02em; color: var(--ink-primary); line-height: 1.15; }
+    .brand-sub { font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
+
+    /* Stepper */
+    .stepper {
+      display: flex; align-items: center; gap: 4px; padding: 4px;
+      background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 999px;
+      overflow-x: auto; max-width: 100%;
+    }
+    .step-btn {
+      display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border: none; background: transparent; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-secondary);
+      cursor: pointer; white-space: nowrap; transition: all .18s;
+    }
+    .step-btn:hover { color: var(--ink-primary); background: #ffffff8c; }
+    .step-btn.active { background: var(--bg-surface); color: var(--lm-green); box-shadow: var(--shadow-sm); }
+    .step-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--border-light); color: var(--ink-secondary);
+      display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    }
+    .step-btn.active .step-num { background: var(--lm-green); color: #fff; }
+    .step-btn.done .step-num { background: var(--lm-green-soft); color: var(--lm-green); }
+
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .price-pill {
+      display: flex; align-items: baseline; gap: 6px; padding: 6px 12px;
+      border: 1px solid var(--lm-green-border);
+      background: linear-gradient(#eff8f2 0%, #e4f2e8 100%);
+      border-radius: 999px; cursor: pointer; white-space: nowrap;
+      box-shadow: var(--shadow-xs); transition: all .16s;
+    }
+    .price-pill:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .price-pill-label { font-size: 11px; font-weight: 600; color: var(--lm-green); text-transform: uppercase; letter-spacing: .04em; }
+    .price-pill-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink-primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all .16s;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-primary { background: var(--lm-green); color: #fff; box-shadow: 0 2px 8px #1f6b3b38; }
+    .btn-primary:hover { background: var(--lm-green-bright); }
+    .btn-secondary { background: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary); box-shadow: var(--shadow-xs); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-warm { background: var(--accent-warm-soft); border-color: var(--accent-warm-border); color: var(--accent-warm); }
+    .btn-warm:hover { background: #fbe5d4; }
+    .btn-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-ink); }
+    .btn-ghost { background: transparent; color: var(--ink-secondary); }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--ink-primary); }
+
+    /* Main container */
+    .main-wrap { max-width: 1400px; width: 100%; margin: 0 auto; padding: 20px; flex: 1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--ink-primary); display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px; }
+
+    /* Mode pills */
+    .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .mode-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); font-size: 12.5px; font-weight: 600;
+      color: var(--ink-secondary); cursor: pointer; transition: all .15s;
+    }
+    .mode-pill.active-ref { background: var(--accent-warm-soft); border-color: var(--accent-warm); color: var(--accent-warm); }
+    .mode-pill.active-zone { background: var(--lm-green-soft); border-color: var(--lm-green); color: var(--lm-green); }
+    .mode-pill.active-cut { background: var(--danger-bg); border-color: var(--danger-ink); color: var(--danger-ink); }
+
+    /* Photo Canvas Stage */
+    .photo-stage {
+      position: relative; width: 100%; min-height: 360px; max-height: 68vh;
+      background: #18201b; border-radius: var(--radius-md); overflow: hidden;
+      border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center;
+      touch-action: none; user-select: none;
+    }
+    .photo-stage canvas { max-width: 100%; max-height: 68vh; display: block; cursor: crosshair; }
+    .photo-empty {
+      text-align: center; color: #e2e8e4; padding: 36px 20px; max-width: 440px;
+    }
+    .photo-empty h3 { font-family: var(--font-display); font-size: 18px; margin-bottom: 8px; color: #fff; }
+    .photo-empty p { font-size: 13px; color: #b9c5bd; margin-bottom: 16px; }
+
+    .loupe {
+      position: absolute; pointer-events: none; width: 112px; height: 112px;
+      border-radius: 50%; border: 3px solid #fff; box-shadow: 0 8px 24px #0008;
+      overflow: hidden; display: none; z-index: 20; background: #000;
+    }
+    .loupe canvas { width: 100%; height: 100%; }
+
+    /* Form controls */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-surface);
+      font-size: 13.5px; transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none; border-color: var(--lm-green); box-shadow: 0 0 0 3px #1f6b3b1f;
+    }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .input-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* KPI / Stat boxes */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box {
+      background: var(--bg-subtle); border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .stat-box.highlight { background: var(--lm-green-soft); border-color: var(--lm-green-border); }
+    .stat-label { font-size: 11px; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; letter-spacing: .04em; }
+    .stat-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--ink-primary); margin-top: 2px; }
+
+    /* Alert banners */
+    .banner {
+      padding: 10px 13px; border-radius: var(--radius-sm); font-size: 12.5px;
+      display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px;
+    }
+    .banner-info { background: var(--lm-green-soft); border: 1px solid var(--lm-green-border); color: #164f2b; }
+    .banner-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); }
+
+    /* Selectable floor type cards */
+    .floor-card {
+      border: 2px solid var(--border-light); border-radius: var(--radius-md);
+      padding: 16px; cursor: pointer; transition: all .18s; background: var(--bg-surface);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .floor-card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .floor-card.selected { border-color: var(--lm-green); background: #f4fbf6; box-shadow: 0 0 0 3px #1f6b3b18; }
+    .floor-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: var(--bg-subtle); color: var(--ink-secondary);
+      align-self: flex-start;
+    }
+    .floor-card.selected .floor-badge { background: var(--lm-green); color: #fff; }
+
+    /* Preset chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip:hover { background: #e7e4dc; }
+    .chip.active { background: var(--lm-green); color: #fff; border-color: var(--lm-green); }
+
+    /* Room list items */
+    .room-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      background: var(--bg-elevated); margin-bottom: 8px;
+    }
+    .room-item-title { font-weight: 700; font-size: 13.5px; }
+    .room-item-meta { font-size: 12px; color: var(--ink-secondary); font-family: var(--font-mono); }
+
+    /* Tariff table */
+    .tariff-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tariff-table th {
+      text-align: left; padding: 9px 10px; background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-strong); font-size: 11px;
+      text-transform: uppercase; letter-spacing: .04em; color: var(--ink-secondary);
+    }
+    .tariff-table td { padding: 9px 10px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+    .tariff-table tr.cat-row td {
+      background: var(--lm-green-soft); color: var(--lm-green); font-weight: 700;
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; padding: 7px 10px;
+    }
+    .tariff-price-input {
+      width: 86px; padding: 5px 7px; text-align: right; font-family: var(--font-mono);
+      font-weight: 600; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff;
+    }
+    .qty-input {
+      width: 76px; padding: 5px 7px; text-align: right; font-family: var(--font-mono);
+      border: 1px solid var(--border-strong); border-radius: 7px; background: #fff;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: #10171370; backdrop-filter: blur(4px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-surface); border-radius: var(--radius-lg);
+      max-width: 760px; width: 100%; max-height: 88vh; display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 20px; border-top: 1px solid var(--border-light);
+      display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-subtle);
+    }
+
+    .footer-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-light);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+    @media (max-width: 640px) {
+      .main-wrap { padding: 12px; }
+      .topbar { padding: 8px 12px; }
+      .hide-xs { display: none; }
+      .input-row, .input-row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="brand">
+          <div class="brand-mark">VK</div>
+          <div>
+            <div class="brand-title">Las Cositas de Viktor</div>
+            <div class="brand-sub">Suelos Cerámico, Laminado &amp; Vinílico</div>
+          </div>
+        </div>
+        <a href="../" class="btn btn-secondary btn-sm" title="Volver a Armarios Spaceo y A Medida">← Armarios</a>
+      </div>
+
+      <nav class="stepper" aria-label="Pasos del presupuesto">
+        <button type="button" class="step-btn active" data-step="1">
+          <span class="step-num">1</span><span>Foto y m²</span>
+        </button>
+        <button type="button" class="step-btn" data-step="2">
+          <span class="step-num">2</span><span>Suelo y Material</span>
+        </button>
+        <button type="button" class="step-btn" data-step="3">
+          <span class="step-num">3</span><span>Tarifas Instalación</span>
+        </button>
+        <button type="button" class="step-btn" data-step="4">
+          <span class="step-num">4</span><span>Presupuesto y PDF</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenClients" title="Clientes guardados en este dispositivo">
+          👤 <span class="hide-xs">Clientes</span> (<span id="clientCount">0</span>)
+        </button>
+        <button type="button" class="btn btn-warm btn-sm" id="btnOpenTariffModal" title="Editar catálogo maestro de tarifas">
+          ⚙️ <span class="hide-xs">Tarifas</span>
+        </button>
+        <button type="button" class="price-pill" id="btnGoBudget" title="Ver desglose del presupuesto">
+          <span class="price-pill-label">Total</span>
+          <span class="price-pill-val" id="topTotalVal">0,00 €</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- ==================== PASO 1: FOTO Y M2 ==================== -->
+    <section id="step-1" class="step-enter">
+      <div class="grid-2">
+        <!-- Left: Photo Measurement Canvas -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📸 Medición de m² sobre fotografía</div>
+              <div class="card-sub">Calibra una referencia en el suelo (en perspectiva o plano) y traza el contorno de la estancia.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                📷 Subir / Hacer foto
+                <input type="file" id="photoInput" accept="image/*" hidden />
+              </label>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDemoPhoto">🖼️ Foto ejemplo</button>
+            </div>
+          </div>
+
+          <div class="mode-bar">
+            <button type="button" class="mode-pill active-ref" id="btnModeRef">1. Calibrar referencia</button>
+            <button type="button" class="mode-pill" id="btnModeZone">2. Trazar suelo (m²)</button>
+            <button type="button" class="mode-pill" id="btnModeCut">3. Descontar hueco</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnUndoPoint">↩ Deshacer punto</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClearPhoto">🗑️ Limpiar marcas</button>
+          </div>
+
+          <!-- Calibration method & reference size -->
+          <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:12px;font-weight:700;color:var(--ink-secondary);">Método:</span>
+                <button type="button" class="chip active" id="calMethodPersp" title="Corrige la inclinación de la foto usando 4 esquinas de una referencia rectangular">Perspectiva (4 puntos)</button>
+                <button type="button" class="chip" id="calMethod2pt" title="Para fotos rectas desde arriba o planos usando 1 línea conocida">Escala directa (2 puntos)</button>
+              </div>
+              <span class="mono" style="font-size:11.5px;color:var(--lm-green);font-weight:700;" id="calStatusText">Sin calibrar</span>
+            </div>
+
+            <div id="perspPresetsWrap">
+              <div class="chip-row" style="margin-bottom:6px;">
+                <button type="button" class="chip preset-ref" data-w="45" data-h="45">Baldosa 45×45</button>
+                <button type="button" class="chip preset-ref" data-w="60" data-h="60">Baldosa 60×60</button>
+                <button type="button" class="chip preset-ref" data-w="30" data-h="60">Baldosa 30×60</button>
+                <button type="button" class="chip preset-ref" data-w="90" data-h="90">2×2 Baldosas (90×90)</button>
+                <button type="button" class="chip preset-ref" data-w="21" data-h="29.7">Folio A4 (21×29,7)</button>
+                <button type="button" class="chip preset-ref" data-w="100" data-h="100">Cuadrado 1×1 m</button>
+              </div>
+              <div class="input-row">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Ancho referencia (cm)</label>
+                  <input type="number" step="0.1" min="1" class="input mono" id="refWcm" value="45" />
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Fondo referencia (cm)</label>
+                  <input type="number" step="0.1" min="1" class="input mono" id="refHcm" value="45" />
+                </div>
+              </div>
+            </div>
+
+            <div id="linePresetsWrap" class="hidden">
+              <div class="chip-row" style="margin-bottom:6px;">
+                <button type="button" class="chip preset-line" data-len="82.5">Puerta 82,5 cm</button>
+                <button type="button" class="chip preset-line" data-len="72.5">Puerta 72,5 cm</button>
+                <button type="button" class="chip preset-line" data-len="60">Baldosa 60 cm</button>
+                <button type="button" class="chip preset-line" data-len="100">Metro 100 cm</button>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Longitud de la línea de referencia (cm)</label>
+                <input type="number" step="0.1" min="1" class="input mono" id="refLineCm" value="82.5" />
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-stage" id="photoStage">
+            <canvas id="photoCanvas" class="hidden"></canvas>
+            <div class="loupe" id="loupe"><canvas id="loupeCanvas" width="112" height="112"></canvas></div>
+            <div class="photo-empty" id="photoEmpty">
+              <h3>Sube la foto de la habitación del cliente</h3>
+              <p>Si la foto está hecha de pie (con perspectiva), usa <strong>Perspectiva (4 puntos)</strong> sobre una baldosa, alfombra o folio A4 en el suelo. Verás la rejilla métrica en directo y podrás trazar el contorno para obtener los <strong>m² reales</strong>.</p>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <label class="btn btn-primary" style="cursor:pointer;">
+                  📷 Elegir fotografía
+                  <input type="file" id="photoInputEmpty" accept="image/*" hidden />
+                </label>
+                <button type="button" class="btn btn-secondary" id="btnDemoPhoto2">Probar con foto ejemplo</button>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:8px;" id="canvasHint">
+            Consejo: haz clic para colocar puntos y arrastra cualquier vértice para ajustarlo al milímetro.
+          </div>
+        </div>
+
+        <!-- Right: Room Result & Saved Rooms -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📐 Resultado de esta estancia</div>
+                <div class="card-sub">Calculado desde la foto o editable manualmente</div>
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-box highlight">
+                <div class="stat-label">Superficie medida</div>
+                <div class="stat-val" id="measuredAreaVal">0,00 m²</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Perímetro (rodapié)</div>
+                <div class="stat-val" id="measuredPerimVal">0,00 ml</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Nombre de la estancia</label>
+              <input type="text" class="input" id="roomNameInput" placeholder="Ej. Salón, Pasillo, Dormitorio 1..." value="Salón" />
+            </div>
+            <div class="input-row-3">
+              <div class="field">
+                <label>Superficie (m²)</label>
+                <input type="number" step="0.01" min="0" class="input mono" id="roomAreaInput" value="0" />
+              </div>
+              <div class="field">
+                <label>Perímetro (ml)</label>
+                <input type="number" step="0.1" min="0" class="input mono" id="roomPerimInput" value="0" />
+              </div>
+              <div class="field">
+                <label>Puertas (ud)</label>
+                <input type="number" step="1" min="0" class="input mono" id="roomDoorsInput" value="1" />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width:100%;" id="btnAddRoom">
+              ➕ Guardar estancia en el proyecto
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🏠 Estancias del proyecto</div>
+                <div class="card-sub" id="roomsTotalSub">0 estancias · 0,00 m² netos</div>
+              </div>
+            </div>
+            <div id="roomsList"></div>
+            <div class="banner banner-info" style="margin-top:10px;margin-bottom:0;">
+              <span>💡</span>
+              <span>Puedes medir varias estancias con distintas fotos o añadir metros manualmente antes de elegir el suelo.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <div></div>
+        <button type="button" class="btn btn-primary" onclick="goStep(2)">Siguiente: Elegir Suelo y Material →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 2: TIPO DE SUELO Y MATERIAL ==================== -->
+    <section id="step-2" class="step-enter hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🪵 Selecciona el tipo de suelo</div>
+            <div class="card-sub">Al cambiar de familia se ajustan automáticamente la merma recomendada, las cajas y las tarifas de instalación compatibles.</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="floor-card selected" data-family="ceramico">
+            <span class="floor-badge">Suelo Cerámico</span>
+            <strong style="font-size:16px;">Porcelánico y Gres</strong>
+            <span style="font-size:12.5px;color:var(--ink-secondary);">Alta resistencia, cocinas, baños y salones. Colocación con cemento cola C2TE y rejuntado.</span>
+            <span class="mono" style="font-size:12px;color:var(--lm-green);font-weight:700;">Merma típica: 10% – 15%</span>
+          </div>
+
+          <div class="floor-card" data-family="laminado">
+            <span class="floor-badge">Suelo Laminado</span>
+            <strong style="font-size:16px;">Flotante AC4 / AC5 / Hidrófugo</strong>
+            <span style="font-size:12.5px;color:var(--ink-secondary);">Instalación rápida en clic sobre base aislante acústica. Calidez y gran variedad de robles.</span>
+            <span class="mono" style="font-size:12px;color:var(--lm-green);font-weight:700;">Merma típica: 7% – 10%</span>
+          </div>
+
+          <div class="floor-card" data-family="vinilico">
+            <span class="floor-badge">Suelo Vinílico</span>
+            <strong style="font-size:16px;">SPC Clic, Adhesivo o Rollo</strong>
+            <span style="font-size:12.5px;color:var(--ink-secondary);">100% resistente al agua, mínimo espesor (ideal reformas sin rebajar puertas si es SPC fino).</span>
+            <span class="mono" style="font-size:12px;color:var(--lm-green);font-weight:700;">Merma típica: 7% – 10%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📦 Especificación del material</div>
+              <div class="card-sub">Introduce la referencia / precio del suelo elegido en tienda</div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="field">
+              <label>Subtipo / Formato</label>
+              <select class="select" id="matSubtype"></select>
+            </div>
+            <div class="field">
+              <label>Nombre o Referencia LM</label>
+              <input type="text" class="input" id="matName" placeholder="Ej. Porcelánico Artens 60×60 / Ref. 823412" />
+            </div>
+          </div>
+
+          <div class="input-row-3">
+            <div class="field">
+              <label>Precio material (€/m²)</label>
+              <input type="number" step="0.01" min="0" class="input mono" id="matPriceM2" value="24.95" />
+            </div>
+            <div class="field">
+              <label>Contenido por caja (m²)</label>
+              <input type="number" step="0.01" min="0.1" class="input mono" id="matBoxM2" value="1.44" />
+            </div>
+            <div class="field">
+              <label>Desperdicio / Merma (%)</label>
+              <input type="number" step="1" min="0" max="30" class="input mono" id="matWastePct" value="10" />
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <span style="font-size:12px;color:var(--ink-secondary);font-weight:600;align-self:center;">Colocación:</span>
+            <button type="button" class="chip active waste-chip" data-waste="8">Recta / Trabada (8%)</button>
+            <button type="button" class="chip waste-chip" data-waste="10">Estándar (10%)</button>
+            <button type="button" class="chip waste-chip" data-waste="15">Diagonal / Espiga (15%)</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border-light);margin:14px 0;" />
+
+          <div class="card-title" style="font-size:14.5px;margin-bottom:10px;">🧱 Complementos de material</div>
+          <div class="input-row-3">
+            <div class="field">
+              <label>Incluir Rodapié</label>
+              <select class="select" id="incSkirting">
+                <option value="yes">Sí (según perímetro)</option>
+                <option value="no">No incluir rodapié</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Precio rodapié (€/ml)</label>
+              <input type="number" step="0.01" min="0" class="input mono" id="skirtingPriceMl" value="6.95" />
+            </div>
+            <div class="field">
+              <label id="subMatLabel">Cemento cola / Base (€/m²)</label>
+              <input type="number" step="0.01" min="0" class="input mono" id="subMatPriceM2" value="4.50" />
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="field">
+              <label>Perfiles transición / remate (ud)</label>
+              <input type="number" step="1" min="0" class="input mono" id="profileQty" value="1" />
+            </div>
+            <div class="field">
+              <label>Precio perfil (€/ud)</label>
+              <input type="number" step="0.01" min="0" class="input mono" id="profilePrice" value="12.95" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 Cálculo de cajas y material</div>
+              <div class="card-sub">Redondeo automático a cajas enteras</div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">Superficie neta</div>
+              <div class="stat-val" id="matNetM2">0,00 m²</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Con merma (<span id="matWasteShow">10</span>%)</div>
+              <div class="stat-val" id="matGrossM2">0,00 m²</div>
+            </div>
+            <div class="stat-box highlight">
+              <div class="stat-label">Cajas necesarias</div>
+              <div class="stat-val" id="matBoxesVal">0 cajas</div>
+            </div>
+            <div class="stat-box highlight">
+              <div class="stat-label">Total Materiales</div>
+              <div class="stat-val" id="matTotalVal">0,00 €</div>
+            </div>
+          </div>
+
+          <div id="matSummaryDetails" style="font-size:13px;color:var(--ink-secondary);line-height:1.65;"></div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="goStep(1)">← Volver a Foto y m²</button>
+        <button type="button" class="btn btn-primary" onclick="goStep(3)">Siguiente: Tarifas de Instalación →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 3: TARIFAS DE INSTALACIÓN ==================== -->
+    <section id="step-3" class="step-enter hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🛠️ Tarifas de Instalación y Trabajos Previos</div>
+            <div class="card-sub">Activa las partidas necesarias para el cliente. Los m², ml y puertas se autorrellenan desde las estancias y puedes ajustar cualquier precio o cantidad.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select class="select" id="ivaModeSelect" style="width:auto;font-weight:600;">
+              <option value="21">IVA 21% incluido</option>
+              <option value="10">IVA 10% (Reforma vivienda)</option>
+              <option value="0">Base imponible (sin IVA)</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAutoFillInstall">🔄 Autocalcular cantidades</button>
+          </div>
+        </div>
+
+        <div id="minInstallBanner" class="banner banner-warn hidden">
+          <span>⚠️</span>
+          <span id="minInstallText"></span>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="tariff-table" id="installTable">
+            <thead>
+              <tr>
+                <th style="width:42px;">Incluir</th>
+                <th>Concepto de instalación</th>
+                <th style="width:90px;">Unidad</th>
+                <th style="width:110px;text-align:right;">Tarifa (€)</th>
+                <th style="width:100px;text-align:right;">Cantidad</th>
+                <th style="width:110px;text-align:right;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="installTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="goStep(2)">← Volver a Suelo y Material</button>
+        <button type="button" class="btn btn-primary" onclick="goStep(4)">Siguiente: Ver Presupuesto y PDF →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 4: PRESUPUESTO Y PDF ==================== -->
+    <section id="step-4" class="step-enter hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧾 Resumen del Presupuesto</div>
+              <div class="card-sub" id="budgetSubtitle">Desglose completo de materiales e instalación</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyWhatsApp">📋 Copiar resumen</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnPrintPdf">🖨️ Imprimir / PDF A4</button>
+            </div>
+          </div>
+
+          <div id="budgetPreviewHtml"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">👤 Datos del Cliente</div>
+                <div class="card-sub">Se guardan solo en este dispositivo (localStorage)</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Nombre y Apellidos</label>
+              <input type="text" class="input" id="cliName" placeholder="Ej. María García López" />
+            </div>
+            <div class="input-row">
+              <div class="field">
+                <label>Teléfono</label>
+                <input type="tel" class="input" id="cliPhone" placeholder="600 000 000" />
+              </div>
+              <div class="field">
+                <label>Dirección de obra</label>
+                <input type="text" class="input" id="cliAddress" placeholder="Ej. Calle Mayor, 12" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Notas de obra / Observaciones</label>
+              <textarea class="textarea" id="cliNotes" rows="3" placeholder="Ej. Vivienda habitada, 3º sin ascensor, rebajar 4 puertas..."></textarea>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width:100%;" id="btnSaveClient">
+              💾 Guardar presupuesto en Clientes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="goStep(3)">← Volver a Tarifas</button>
+        <button type="button" class="btn btn-warm" id="btnNewQuote">✨ Nuevo presupuesto</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: CLIENTES -->
+<div class="modal-backdrop" id="clientsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong style="font-family:var(--font-display);font-size:16px;">👤 Presupuestos guardados (Suelos)</strong>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('clientsModal')">✕</button>
+    </div>
+    <div class="modal-body" id="clientsModalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('clientsModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GESTOR DE TARIFAS -->
+<div class="modal-backdrop" id="tariffModal">
+  <div class="modal" style="max-width:860px;">
+    <div class="modal-head">
+      <strong style="font-family:var(--font-display);font-size:16px;">⚙️ Catálogo Maestro de Tarifas de Instalación</strong>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('tariffModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="banner banner-info">
+        <span>ℹ️</span>
+        <span>Los cambios que hagas aquí se guardan automáticamente en tu navegador para futuros presupuestos.</span>
+      </div>
+      <div class="input-row" style="margin-bottom:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Mínimo de instalación (€)</label>
+          <input type="number" step="1" min="0" class="input mono" id="masterMinInstall" value="180" />
+        </div>
+        <div class="field" style="margin-bottom:0;justify-content:flex-end;">
+          <label>&nbsp;</label>
+          <button type="button" class="btn btn-secondary" id="btnAddCustomTariff">➕ Añadir tarifa personalizada</button>
+        </div>
+      </div>
+      <div id="masterTariffList"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger btn-sm" id="btnResetTariffs" style="margin-right:auto;">↺ Restaurar tarifas por defecto</button>
+      <button type="button" class="btn btn-primary" onclick="closeModal('tariffModal')">Guardar y cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_CLIENTS = 'viktor_suelos_clients_v1';
+  const STORAGE_TARIFFS = 'viktor_suelos_tariffs_v1';
+  const STORAGE_MIN_INSTALL = 'viktor_suelos_min_install_v1';
+
+  const SUBTYPES = {
+    ceramico: [
+      { id: 'cer-std', label: 'Porcelánico / Gres estándar (hasta 60×60)', defaultPrice: 22.95, boxM2: 1.44, waste: 10, subMat: 5.50, defaultTariffId: 'INST-CER-STD' },
+      { id: 'cer-gf', label: 'Porcelánico rectificado / Gran formato (>60×60)', defaultPrice: 32.95, boxM2: 1.44, waste: 12, subMat: 7.50, defaultTariffId: 'INST-CER-GF' },
+      { id: 'cer-mad', label: 'Cerámico imitación madera / Espiga', defaultPrice: 27.95, boxM2: 1.20, waste: 12, subMat: 6.50, defaultTariffId: 'INST-CER-MAD' }
+    ],
+    laminado: [
+      { id: 'lam-ac4', label: 'Laminado AC4 (7–8 mm)', defaultPrice: 14.95, boxM2: 2.22, waste: 8, subMat: 2.50, defaultTariffId: 'INST-LAM-CLIC' },
+      { id: 'lam-ac5', label: 'Laminado AC5 (8–10 mm)', defaultPrice: 19.95, boxM2: 2.13, waste: 8, subMat: 3.20, defaultTariffId: 'INST-LAM-CLIC' },
+      { id: 'lam-hid', label: 'Laminado Hidrófugo AC5/AC6 (10–12 mm)', defaultPrice: 25.95, boxM2: 1.86, waste: 10, subMat: 3.90, defaultTariffId: 'INST-LAM-CLIC' }
+    ],
+    vinilico: [
+      { id: 'vin-spc', label: 'Vinílico SPC Clic con base integrada', defaultPrice: 27.95, boxM2: 2.20, waste: 8, subMat: 0.00, defaultTariffId: 'INST-VIN-SPC' },
+      { id: 'vin-adh', label: 'Vinílico loseta / lama autoadhesiva', defaultPrice: 16.95, boxM2: 2.20, waste: 8, subMat: 2.00, defaultTariffId: 'INST-VIN-ADH' },
+      { id: 'vin-roll', label: 'Vinílico en rollo (2m / 4m ancho)', defaultPrice: 12.95, boxM2: 4.00, waste: 10, subMat: 2.50, defaultTariffId: 'INST-VIN-ROLL' }
+    ]
+  };
+
+  const DEFAULT_TARIFFS = [
+    // Cerámico
+    { id: 'INST-CER-STD', cat: 'ceramico', catLabel: 'Instalación Suelo Cerámico', name: 'Colocación suelo cerámico estándar (hasta 60×60)', unit: 'm²', price: 24.95, autoQty: 'netM2' },
+    { id: 'INST-CER-GF', cat: 'ceramico', catLabel: 'Instalación Suelo Cerámico', name: 'Colocación porcelánico rectificado / gran formato (>60×60)', unit: 'm²', price: 32.95, autoQty: 'netM2' },
+    { id: 'INST-CER-MAD', cat: 'ceramico', catLabel: 'Instalación Suelo Cerámico', name: 'Colocación cerámico imitación madera / diagonal / espiga', unit: 'm²', price: 29.95, autoQty: 'netM2' },
+    { id: 'INST-CER-ROD', cat: 'ceramico', catLabel: 'Instalación Suelo Cerámico', name: 'Colocación rodapié cerámico (corte y rejuntado)', unit: 'ml', price: 7.95, autoQty: 'perimMl' },
+    { id: 'INST-CER-IMP', cat: 'ceramico', catLabel: 'Instalación Suelo Cerámico', name: 'Lámina impermeabilizante / desolidarizante', unit: 'm²', price: 12.90, autoQty: 'netM2' },
+    // Laminado
+    { id: 'INST-LAM-CLIC', cat: 'laminado', catLabel: 'Instalación Suelo Laminado', name: 'Instalación suelo laminado flotante clic', unit: 'm²', price: 12.95, autoQty: 'netM2' },
+    { id: 'INST-LAM-DIAG', cat: 'laminado', catLabel: 'Instalación Suelo Laminado', name: 'Instalación laminado en diagonal / espiga', unit: 'm²', price: 17.95, autoQty: 'netM2' },
+    { id: 'INST-LAM-BASE', cat: 'laminado', catLabel: 'Instalación Suelo Laminado', name: 'Colocación base aislante acústica / film antihumedad', unit: 'm²', price: 2.50, autoQty: 'netM2' },
+    { id: 'INST-LAM-ROD', cat: 'laminado', catLabel: 'Instalación Suelo Laminado', name: 'Colocación rodapié MDF / PVC (con inglete y masilla)', unit: 'ml', price: 4.95, autoQty: 'perimMl' },
+    { id: 'INST-LAM-PERF', cat: 'laminado', catLabel: 'Instalación Suelo Laminado', name: 'Colocación perfiles transición / dilatación', unit: 'ud', price: 9.95, autoQty: 'profiles' },
+    // Vinílico
+    { id: 'INST-VIN-SPC', cat: 'vinilico', catLabel: 'Instalación Suelo Vinílico', name: 'Instalación suelo vinílico SPC / clic rígido', unit: 'm²', price: 13.95, autoQty: 'netM2' },
+    { id: 'INST-VIN-ADH', cat: 'vinilico', catLabel: 'Instalación Suelo Vinílico', name: 'Instalación vinílico loseta / lama autoadhesiva', unit: 'm²', price: 15.95, autoQty: 'netM2' },
+    { id: 'INST-VIN-ROLL', cat: 'vinilico', catLabel: 'Instalación Suelo Vinílico', name: 'Instalación suelo vinílico en rollo', unit: 'm²', price: 14.95, autoQty: 'netM2' },
+    { id: 'INST-VIN-ROD', cat: 'vinilico', catLabel: 'Instalación Suelo Vinílico', name: 'Colocación rodapié PVC / vinílico', unit: 'ml', price: 4.95, autoQty: 'perimMl' },
+    // Extras / Trabajos previos
+    { id: 'EXT-RET-CER', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Retirada suelo cerámico existente + gestión escombro', unit: 'm²', price: 14.50, autoQty: 'netM2' },
+    { id: 'EXT-RET-LAM', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Retirada suelo laminado / vinílico / moqueta existente', unit: 'm²', price: 5.95, autoQty: 'netM2' },
+    { id: 'EXT-NIV', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Pasta niveladora / autonivelante (hasta 3–5 mm)', unit: 'm²', price: 14.90, autoQty: 'netM2' },
+    { id: 'EXT-PUERTA', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Rebaje / cepillado de puerta de paso', unit: 'ud', price: 24.95, autoQty: 'doors' },
+    { id: 'EXT-PUERTA-BL', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Rebaje de puerta blindada / acorazada', unit: 'ud', price: 49.95, autoQty: 'one' },
+    { id: 'EXT-MUEBLES', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Movimiento y protección de mobiliario', unit: 'estancia', price: 35.00, autoQty: 'rooms' },
+    { id: 'EXT-MEDICION', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Visita técnica / medición previa en domicilio', unit: 'ud', price: 39.00, autoQty: 'one' },
+    { id: 'EXT-TRANSP', cat: 'extras', catLabel: 'Trabajos Previos y Extras', name: 'Transporte y subida a domicilio', unit: 'ud', price: 49.00, autoQty: 'one' }
+  ];
+
+  function loadTariffs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_TARIFFS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch {}
+    return structuredClone(DEFAULT_TARIFFS);
+  }
+
+  function loadMinInstall() {
+    try {
+      const v = parseFloat(localStorage.getItem(STORAGE_MIN_INSTALL));
+      if (!Number.isNaN(v)) return v;
+    } catch {}
+    return 180;
+  }
+
+  function loadClients() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_CLIENTS) || '[]');
+    } catch { return []; }
+  }
+
+  const state = {
+    step: 1,
+    rooms: [],
+    family: 'ceramico',
+    subtypeId: 'cer-std',
+    matName: 'Porcelánico Artens 60×60',
+    matPriceM2: 22.95,
+    matBoxM2: 1.44,
+    matWastePct: 10,
+    incSkirting: true,
+    skirtingPriceMl: 6.95,
+    subMatPriceM2: 5.50,
+    profileQty: 1,
+    profilePrice: 12.95,
+    ivaPct: 21,
+    tariffs: loadTariffs(),
+    minInstall: loadMinInstall(),
+    selectedTariffs: {}, // id -> { active: bool, qty: number }
+    client: { name: '', phone: '', address: '', notes: '' }
+  };
+
+  // ==================== FORMAT HELPERS ====================
+  const fmtEur = (n) => (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const fmtNum = (n, d = 2) => (Number(n) || 0).toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  // ==================== NAVIGATION ====================
+  window.goStep = function(n) {
+    state.step = n;
+    document.querySelectorAll('section[id^="step-"]').forEach((sec, idx) => {
+      sec.classList.toggle('hidden', idx + 1 !== n);
+    });
+    document.querySelectorAll('.step-btn').forEach((btn) => {
+      const s = Number(btn.dataset.step);
+      btn.classList.toggle('active', s === n);
+      btn.classList.toggle('done', s < n);
+    });
+    if (n === 2) updateMaterialSummary();
+    if (n === 3) renderInstallTable();
+    if (n === 4) renderBudgetPreview();
+    updateTopTotal();
+  };
+
+  document.querySelectorAll('.step-btn').forEach(btn => {
+    btn.addEventListener('click', () => goStep(Number(btn.dataset.step)));
+  });
+  document.getElementById('btnGoBudget').addEventListener('click', () => goStep(4));
+
+  // ==================== PHOTO MEASUREMENT & HOMOGRAPHY ====================
+  const photoCanvas = document.getElementById('photoCanvas');
+  const ctx = photoCanvas.getContext('2d');
+  const photoStage = document.getElementById('photoStage');
+  const photoEmpty = document.getElementById('photoEmpty');
+  const loupe = document.getElementById('loupe');
+  const loupeCanvas = document.getElementById('loupeCanvas');
+  const loupeCtx = loupeCanvas.getContext('2d');
+
+  const photoState = {
+    img: null,
+    mode: 'ref', // 'ref' | 'zone' | 'cut'
+    calMethod: 'persp', // 'persp' | '2pt'
+    refPts: [],   // image coordinates [{x, y}]
+    zonePts: [],
+    cutPts: [],
+    H: null,      // 3x3 homography (img -> meters)
+    Hinv: null,   // 3x3 inverse (meters -> img)
+    pxPerMeter: null,
+    dragging: null // { listName, index }
+  };
+
+  function solveLinearSystem(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let maxRow = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[maxRow][col])) maxRow = r;
+      }
+      [M[col], M[maxRow]] = [M[maxRow], M[col]];
+      const pivot = M[col][col];
+      if (Math.abs(pivot) < 1e-12) return null;
+      for (let j = col; j <= n; j++) M[col][j] /= pivot;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const factor = M[r][col];
+        for (let j = col; j <= n; j++) M[r][j] -= factor * M[col][j];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  function computeHomography(srcPts, dstPts) {
+    // Maps src (u,v) -> dst (X,Y)
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const { x: u, y: v } = srcPts[i];
+      const { x: X, y: Y } = dstPts[i];
+      A.push([u, v, 1, 0, 0, 0, -X * u, -X * v]);
+      b.push(X);
+      A.push([0, 0, 0, u, v, 1, -Y * u, -Y * v]);
+      b.push(Y);
+    }
+    const h = solveLinearSystem(A, b);
+    if (!h) return null;
+    return [
+      [h[0], h[1], h[2]],
+      [h[3], h[4], h[5]],
+      [h[6], h[7], 1]
+    ];
+  }
+
+  function invert3x3(m) {
+    const [[a, b, c], [d, e, f], [g, h, i]] = m;
+    const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
+    const D = -(b * i - c * h), E = a * i - c * g, F = -(a * h - b * g);
+    const G = b * f - c * e, H = -(a * f - c * d), I = a * e - b * d;
+    const det = a * A + b * B + c * C;
+    if (Math.abs(det) < 1e-12) return null;
+    return [
+      [A / det, D / det, G / det],
+      [B / det, E / det, H / det],
+      [C / det, F / det, I / det]
+    ];
+  }
+
+  function applyH(H, pt) {
+    const w = H[2][0] * pt.x + H[2][1] * pt.y + H[2][2];
+    if (Math.abs(w) < 1e-9) return null;
+    return {
+      x: (H[0][0] * pt.x + H[0][1] * pt.y + H[0][2]) / w,
+      y: (H[1][0] * pt.x + H[1][1] * pt.y + H[1][2]) / w
+    };
+  }
+
+  function recalcCalibration() {
+    photoState.H = null;
+    photoState.Hinv = null;
+    photoState.pxPerMeter = null;
+
+    if (photoState.calMethod === 'persp') {
+      if (photoState.refPts.length === 4) {
+        const wM = (parseFloat(document.getElementById('refWcm').value) || 45) / 100;
+        const hM = (parseFloat(document.getElementById('refHcm').value) || 45) / 100;
+        const dst = [{ x: 0, y: 0 }, { x: wM, y: 0 }, { x: wM, y: hM }, { x: 0, y: hM }];
+        const H = computeHomography(photoState.refPts, dst);
+        if (H) {
+          photoState.H = H;
+          photoState.Hinv = invert3x3(H);
+          document.getElementById('calStatusText').textContent = `✓ Perspectiva calibrada (${fmtNum(wM * 100, 0)}×${fmtNum(hM * 100, 0)} cm)`;
+        }
+      } else {
+        document.getElementById('calStatusText').textContent = `Marca 4 esquinas (${photoState.refPts.length}/4)`;
+      }
+    } else {
+      if (photoState.refPts.length === 2) {
+        const lenM = (parseFloat(document.getElementById('refLineCm').value) || 82.5) / 100;
+        const dx = photoState.refPts[1].x - photoState.refPts[0].x;
+        const dy = photoState.refPts[1].y - photoState.refPts[0].y;
+        const px = Math.hypot(dx, dy);
+        if (px > 2 && lenM > 0) {
+          photoState.pxPerMeter = px / lenM;
+          document.getElementById('calStatusText').textContent = `✓ Escala calibrada (${fmtNum(lenM * 100, 1)} cm)`;
+        }
+      } else {
+        document.getElementById('calStatusText').textContent = `Marca 2 puntos (${photoState.refPts.length}/2)`;
+      }
+    }
+    recalcMeasuredPolygon();
+    drawPhotoCanvas();
+  }
+
+  function toMeters(pt) {
+    if (photoState.calMethod === 'persp' && photoState.H) {
+      return applyH(photoState.H, pt);
+    }
+    if (photoState.calMethod === '2pt' && photoState.pxPerMeter) {
+      return { x: pt.x / photoState.pxPerMeter, y: pt.y / photoState.pxPerMeter };
+    }
+    return null;
+  }
+
+  function polygonMetrics(pts) {
+    if (pts.length < 3) return { area: 0, perim: 0, edges: [] };
+    const mPts = pts.map(toMeters);
+    if (mPts.some(p => !p)) return { area: 0, perim: 0, edges: [] };
+    let area = 0;
+    let perim = 0;
+    const edges = [];
+    for (let i = 0; i < mPts.length; i++) {
+      const a = mPts[i];
+      const b = mPts[(i + 1) % mPts.length];
+      area += a.x * b.y - b.x * a.y;
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      perim += len;
+      edges.push(len);
+    }
+    return { area: Math.abs(area) / 2, perim, edges };
+  }
+
+  function recalcMeasuredPolygon() {
+    const z = polygonMetrics(photoState.zonePts);
+    const c = polygonMetrics(photoState.cutPts);
+    const netArea = Math.max(0, z.area - c.area);
+    document.getElementById('measuredAreaVal').textContent = fmtNum(netArea, 2) + ' m²';
+    document.getElementById('measuredPerimVal').textContent = fmtNum(z.perim, 2) + ' ml';
+    if (z.area > 0) {
+      document.getElementById('roomAreaInput').value = netArea.toFixed(2);
+      document.getElementById('roomPerimInput').value = z.perim.toFixed(2);
+    }
+  }
+
+  function drawPhotoCanvas() {
+    if (!photoState.img) return;
+    const w = photoCanvas.width;
+    const h = photoCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(photoState.img, 0, 0, w, h);
+
+    // Draw perspective 1m grid if calibrated
+    if (photoState.calMethod === 'persp' && photoState.Hinv) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = Math.max(1, w / 900);
+      for (let g = -6; g <= 10; g += 1) {
+        const p1 = applyH(photoState.Hinv, { x: g, y: -6 });
+        const p2 = applyH(photoState.Hinv, { x: g, y: 12 });
+        if (p1 && p2) {
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        }
+        const q1 = applyH(photoState.Hinv, { x: -6, y: g });
+        const q2 = applyH(photoState.Hinv, { x: 12, y: g });
+        if (q1 && q2) {
+          ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    const rHandle = Math.max(7, w / 110);
+    const fontPx = Math.max(12, Math.round(w / 62));
+
+    // Draw Zone Polygon
+    if (photoState.zonePts.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+      photoState.zonePts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      if (photoState.zonePts.length >= 3) ctx.closePath();
+      ctx.fillStyle = 'rgba(31, 107, 59, 0.28)';
+      ctx.fill();
+      ctx.strokeStyle = '#2e854b';
+      ctx.lineWidth = Math.max(2.5, w / 350);
+      ctx.stroke();
+
+      const metrics = polygonMetrics(photoState.zonePts);
+      if (metrics.edges.length === photoState.zonePts.length) {
+        ctx.font = `700 ${fontPx}px "JetBrains Mono", monospace`;
+        metrics.edges.forEach((len, i) => {
+          const a = photoState.zonePts[i];
+          const b = photoState.zonePts[(i + 1) % photoState.zonePts.length];
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          const label = fmtNum(len, 2) + 'm';
+          const tw = ctx.measureText(label).width;
+          ctx.fillStyle = 'rgba(23, 32, 27, 0.82)';
+          ctx.fillRect(mx - tw / 2 - 5, my - fontPx * 0.7, tw + 10, fontPx * 1.25);
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, mx, my);
+        });
+      }
+      ctx.restore();
+    }
+
+    // Draw Cut Polygon
+    if (photoState.cutPts.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+      photoState.cutPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      if (photoState.cutPts.length >= 3) ctx.closePath();
+      ctx.fillStyle = 'rgba(180, 35, 24, 0.30)';
+      ctx.fill();
+      ctx.strokeStyle = '#b42318';
+      ctx.lineWidth = Math.max(2, w / 380);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Reference Shape
+    if (photoState.refPts.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+      photoState.refPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      if (photoState.calMethod === 'persp' && photoState.refPts.length === 4) ctx.closePath();
+      ctx.fillStyle = 'rgba(201, 111, 45, 0.22)';
+      if (photoState.calMethod === 'persp' && photoState.refPts.length >= 3) ctx.fill();
+      ctx.strokeStyle = '#e07a32';
+      ctx.lineWidth = Math.max(2.5, w / 340);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Handles
+    const drawHandles = (pts, color) => {
+      pts.forEach((p, idx) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rHandle, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = `700 ${Math.max(10, Math.round(rHandle * 1.1))}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx + 1), p.x, p.y);
+      });
+    };
+    drawHandles(photoState.refPts, '#c96f2d');
+    drawHandles(photoState.zonePts, '#1f6b3b');
+    drawHandles(photoState.cutPts, '#b42318');
+  }
+
+  function loadImageOnCanvas(img) {
+    photoState.img = img;
+    const maxDim = 1400;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    photoCanvas.width = Math.round(img.width * scale);
+    photoCanvas.height = Math.round(img.height * scale);
+    photoCanvas.classList.remove('hidden');
+    photoEmpty.classList.add('hidden');
+    photoState.refPts = [];
+    photoState.zonePts = [];
+    photoState.cutPts = [];
+    setPhotoMode('ref');
+    recalcCalibration();
+  }
+
+  function handleFileUpload(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => loadImageOnCanvas(img);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  document.getElementById('photoInput').addEventListener('change', e => handleFileUpload(e.target.files[0]));
+  document.getElementById('photoInputEmpty').addEventListener('change', e => handleFileUpload(e.target.files[0]));
+
+  function generateDemoPhoto() {
+    const c = document.createElement('canvas');
+    c.width = 1000; c.height = 700;
+    const g = c.getContext('2d');
+    // Walls
+    g.fillStyle = '#e8e4da';
+    g.fillRect(0, 0, 1000, 260);
+    g.fillStyle = '#ddd7cb';
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(180, 220); g.lineTo(180, 420); g.lineTo(0, 700); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(1000, 0); g.lineTo(820, 220); g.lineTo(820, 420); g.lineTo(1000, 700); g.closePath(); g.fill();
+    g.fillStyle = '#efeae0';
+    g.fillRect(180, 0, 640, 220);
+    // Floor perspective trapezoid
+    g.fillStyle = '#d4c3aa';
+    g.beginPath(); g.moveTo(180, 220); g.lineTo(820, 220); g.lineTo(1000, 700); g.lineTo(0, 700); g.closePath(); g.fill();
+    // Perspective tile grid (8x6 tiles)
+    g.strokeStyle = 'rgba(90, 72, 52, 0.45)';
+    g.lineWidth = 2;
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8;
+      const topX = 180 + t * 640;
+      const botX = t * 1000;
+      g.beginPath(); g.moveTo(topX, 220); g.lineTo(botX, 700); g.stroke();
+    }
+    for (let r = 0; r <= 6; r++) {
+      const p = Math.pow(r / 6, 1.35);
+      const y = 220 + p * 480;
+      const lx = 180 * (1 - p);
+      const rx = 820 + 180 * p;
+      g.beginPath(); g.moveTo(lx, y); g.lineTo(rx, y); g.stroke();
+    }
+    // Highlight one sample 2x2 tile reference visually
+    g.fillStyle = 'rgba(255,255,255,0.22)';
+    g.font = '600 18px Inter, sans-serif';
+    g.fillStyle = '#4a5750';
+    g.fillText('Foto de ejemplo · Baldosas 45×45 cm', 28, 36);
+
+    const img = new Image();
+    img.onload = () => {
+      loadImageOnCanvas(img);
+      // Pre-place 4 reference corners on a 2x2 tile block (90x90 cm) for instant demo
+      document.getElementById('refWcm').value = '90';
+      document.getElementById('refHcm').value = '90';
+      const y3 = 220 + Math.pow(3 / 6, 1.35) * 480;
+      const y5 = 220 + Math.pow(5 / 6, 1.35) * 480;
+      const p3 = Math.pow(3 / 6, 1.35), p5 = Math.pow(5 / 6, 1.35);
+      const xAt = (col, p) => (180 + (col / 8) * 640) * (1 - p) + ((col / 8) * 1000) * p;
+      photoState.refPts = [
+        { x: xAt(3, p3), y: y3 },
+        { x: xAt(5, p3), y: y3 },
+        { x: xAt(5, p5), y: y5 },
+        { x: xAt(3, p5), y: y5 }
+      ];
+      photoState.zonePts = [
+        { x: 180, y: 220 },
+        { x: 820, y: 220 },
+        { x: 990, y: 690 },
+        { x: 10, y: 690 }
+      ];
+      setPhotoMode('zone');
+      recalcCalibration();
+    };
+    img.src = c.toDataURL();
+  }
+  document.getElementById('btnDemoPhoto').addEventListener('click', generateDemoPhoto);
+  document.getElementById('btnDemoPhoto2').addEventListener('click', generateDemoPhoto);
+
+  function setPhotoMode(m) {
+    photoState.mode = m;
+    document.getElementById('btnModeRef').className = 'mode-pill' + (m === 'ref' ? ' active-ref' : '');
+    document.getElementById('btnModeZone').className = 'mode-pill' + (m === 'zone' ? ' active-zone' : '');
+    document.getElementById('btnModeCut').className = 'mode-pill' + (m === 'cut' ? ' active-cut' : '');
+  }
+  document.getElementById('btnModeRef').addEventListener('click', () => setPhotoMode('ref'));
+  document.getElementById('btnModeZone').addEventListener('click', () => setPhotoMode('zone'));
+  document.getElementById('btnModeCut').addEventListener('click', () => setPhotoMode('cut'));
+
+  document.getElementById('calMethodPersp').addEventListener('click', () => {
+    photoState.calMethod = 'persp';
+    document.getElementById('calMethodPersp').classList.add('active');
+    document.getElementById('calMethod2pt').classList.remove('active');
+    document.getElementById('perspPresetsWrap').classList.remove('hidden');
+    document.getElementById('linePresetsWrap').classList.add('hidden');
+    photoState.refPts = [];
+    recalcCalibration();
+  });
+  document.getElementById('calMethod2pt').addEventListener('click', () => {
+    photoState.calMethod = '2pt';
+    document.getElementById('calMethod2pt').classList.add('active');
+    document.getElementById('calMethodPersp').classList.remove('active');
+    document.getElementById('perspPresetsWrap').classList.add('hidden');
+    document.getElementById('linePresetsWrap').classList.remove('hidden');
+    photoState.refPts = [];
+    recalcCalibration();
+  });
+
+  document.querySelectorAll('.preset-ref').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('refWcm').value = btn.dataset.w;
+      document.getElementById('refHcm').value = btn.dataset.h;
+      recalcCalibration();
+    });
+  });
+  document.querySelectorAll('.preset-line').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('refLineCm').value = btn.dataset.len;
+      recalcCalibration();
+    });
+  });
+  ['refWcm', 'refHcm', 'refLineCm'].forEach(id => {
+    document.getElementById(id).addEventListener('input', recalcCalibration);
+  });
+
+  document.getElementById('btnUndoPoint').addEventListener('click', () => {
+    const arr = photoState.mode === 'ref' ? photoState.refPts : photoState.mode === 'cut' ? photoState.cutPts : photoState.zonePts;
+    arr.pop();
+    recalcCalibration();
+  });
+  document.getElementById('btnClearPhoto').addEventListener('click', () => {
+    photoState.refPts = [];
+    photoState.zonePts = [];
+    photoState.cutPts = [];
+    recalcCalibration();
+  });
+
+  function getCanvasCoords(clientX, clientY) {
+    const rect = photoCanvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) * (photoCanvas.width / rect.width),
+      y: (clientY - rect.top) * (photoCanvas.height / rect.height),
+      rect
+    };
+  }
+
+  function findNearbyHandle(pt) {
+    const thr = Math.max(14, photoCanvas.width / 50);
+    const lists = [
+      ['refPts', photoState.refPts],
+      ['zonePts', photoState.zonePts],
+      ['cutPts', photoState.cutPts]
+    ];
+    for (const [name, arr] of lists) {
+      for (let i = 0; i < arr.length; i++) {
+        if (Math.hypot(arr[i].x - pt.x, arr[i].y - pt.y) <= thr) {
+          return { listName: name, index: i };
+        }
+      }
+    }
+    return null;
+  }
+
+  function showLoupe(pt, clientX, clientY, rect) {
+    const stageRect = photoStage.getBoundingClientRect();
+    loupe.style.display = 'block';
+    const lx = Math.min(stageRect.width - 120, Math.max(8, clientX - stageRect.left + 20));
+    const ly = Math.max(8, clientY - stageRect.top - 125);
+    loupe.style.left = lx + 'px';
+    loupe.style.top = ly + 'px';
+
+    loupeCtx.clearRect(0, 0, 112, 112);
+    const srcSize = 56;
+    loupeCtx.drawImage(photoCanvas, pt.x - srcSize / 2, pt.y - srcSize / 2, srcSize, srcSize, 0, 0, 112, 112);
+    loupeCtx.strokeStyle = 'rgba(255,255,255,0.85)';
+    loupeCtx.lineWidth = 1.5;
+    loupeCtx.beginPath();
+    loupeCtx.moveTo(56, 0); loupeCtx.lineTo(56, 112);
+    loupeCtx.moveTo(0, 56); loupeCtx.lineTo(112, 56);
+    loupeCtx.stroke();
+  }
+
+  photoCanvas.addEventListener('pointerdown', (e) => {
+    if (!photoState.img) return;
+    photoCanvas.setPointerCapture(e.pointerId);
+    const pt = getCanvasCoords(e.clientX, e.clientY);
+    const hit = findNearbyHandle(pt);
+    if (hit) {
+      photoState.dragging = hit;
+      showLoupe(pt, e.clientX, e.clientY, pt.rect);
+      return;
+    }
+    if (photoState.mode === 'ref') {
+      const maxPts = photoState.calMethod === 'persp' ? 4 : 2;
+      if (photoState.refPts.length < maxPts) {
+        photoState.refPts.push({ x: pt.x, y: pt.y });
+        if (photoState.refPts.length === maxPts) setPhotoMode('zone');
+      }
+    } else if (photoState.mode === 'zone') {
+      photoState.zonePts.push({ x: pt.x, y: pt.y });
+    } else {
+      photoState.cutPts.push({ x: pt.x, y: pt.y });
+    }
+    recalcCalibration();
+  });
+
+  photoCanvas.addEventListener('pointermove', (e) => {
+    if (!photoState.dragging) return;
+    const pt = getCanvasCoords(e.clientX, e.clientY);
+    const arr = photoState[photoState.dragging.listName];
+    arr[photoState.dragging.index] = {
+      x: Math.max(0, Math.min(photoCanvas.width, pt.x)),
+      y: Math.max(0, Math.min(photoCanvas.height, pt.y))
+    };
+    showLoupe(arr[photoState.dragging.index], e.clientX, e.clientY, pt.rect);
+    recalcCalibration();
+  });
+
+  photoCanvas.addEventListener('pointerup', () => {
+    photoState.dragging = null;
+    loupe.style.display = 'none';
+  });
+
+  // ==================== ROOMS MANAGEMENT ====================
+  function getTotalsFromRooms() {
+    const netM2 = state.rooms.reduce((s, r) => s + r.areaM2, 0);
+    const perimMl = state.rooms.reduce((s, r) => s + r.perimMl, 0);
+    const doors = state.rooms.reduce((s, r) => s + r.doors, 0);
+    return { netM2, perimMl, doors, count: state.rooms.length };
+  }
+
+  function renderRooms() {
+    const list = document.getElementById('roomsList');
+    const totals = getTotalsFromRooms();
+    document.getElementById('roomsTotalSub').textContent = `${totals.count} estancias · ${fmtNum(totals.netM2, 2)} m² netos · ${fmtNum(totals.perimMl, 1)} ml rodapié`;
+    if (state.rooms.length === 0) {
+      list.innerHTML = `<div style="text-align:center;padding:18px;color:var(--ink-muted);font-size:13px;">Aún no hay estancias guardadas. Mide una sobre la foto o introduce los m² arriba.</div>`;
+    } else {
+      list.innerHTML = state.rooms.map((r, i) => `
+        <div class="room-item">
+          <div>
+            <div class="room-item-title">${escapeHtml(r.name)}</div>
+            <div class="room-item-meta">${fmtNum(r.areaM2, 2)} m² · ${fmtNum(r.perimMl, 1)} ml · ${r.doors} puerta(s)</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeRoom(${i})">Eliminar</button>
+        </div>
+      `).join('');
+    }
+    autoFillInstallQuantities(false);
+    updateMaterialSummary();
+    updateTopTotal();
+  }
+
+  window.removeRoom = function(idx) {
+    state.rooms.splice(idx, 1);
+    renderRooms();
+  };
+
+  document.getElementById('btnAddRoom').addEventListener('click', () => {
+    const name = document.getElementById('roomNameInput').value.trim() || `Estancia ${state.rooms.length + 1}`;
+    const areaM2 = Math.max(0, parseFloat(document.getElementById('roomAreaInput').value) || 0);
+    let perimMl = Math.max(0, parseFloat(document.getElementById('roomPerimInput').value) || 0);
+    const doors = Math.max(0, parseInt(document.getElementById('roomDoorsInput').value, 10) || 0);
+    if (areaM2 <= 0) {
+      alert('Introduce o mide una superficie mayor que 0 m².');
+      return;
+    }
+    if (perimMl === 0) {
+      // Estimate square perimeter if user only typed m² manually
+      perimMl = +(4 * Math.sqrt(areaM2)).toFixed(2);
+    }
+    state.rooms.push({ name, areaM2, perimMl, doors });
+    document.getElementById('roomNameInput').value = `Estancia ${state.rooms.length + 1}`;
+    renderRooms();
+  });
+
+  // ==================== FLOORING & MATERIAL ====================
+  function populateSubtypes() {
+    const sel = document.getElementById('matSubtype');
+    const items = SUBTYPES[state.family];
+    sel.innerHTML = items.map(it => `<option value="${it.id}">${it.label}</option>`).join('');
+    state.subtypeId = items[0].id;
+    applySubtypeDefaults(items[0]);
+  }
+
+  function applySubtypeDefaults(sub) {
+    state.matPriceM2 = sub.defaultPrice;
+    state.matBoxM2 = sub.boxM2;
+    state.matWastePct = sub.waste;
+    state.subMatPriceM2 = sub.subMat;
+    document.getElementById('matPriceM2').value = sub.defaultPrice;
+    document.getElementById('matBoxM2').value = sub.boxM2;
+    document.getElementById('matWastePct').value = sub.waste;
+    document.getElementById('subMatPriceM2').value = sub.subMat;
+    document.getElementById('subMatLabel').textContent = state.family === 'ceramico' ? 'Cemento cola + junta (€/m²)' : 'Base aislante / adhesivo (€/m²)';
+
+    // Activate matching default installation tariff and deactivate other families' main floor install
+    state.tariffs.forEach(t => {
+      if (['ceramico', 'laminado', 'vinilico'].includes(t.cat)) {
+        if (!state.selectedTariffs[t.id]) state.selectedTariffs[t.id] = { active: false, qty: 0 };
+        state.selectedTariffs[t.id].active = (t.id === sub.defaultTariffId) ||
+          (t.cat === state.family && t.id.endsWith('-ROD') && state.incSkirting) ||
+          (t.cat === 'laminado' && state.family === 'laminado' && t.id === 'INST-LAM-BASE');
+      }
+    });
+    autoFillInstallQuantities(true);
+    updateMaterialSummary();
+    updateTopTotal();
+  }
+
+  document.querySelectorAll('.floor-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.floor-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.family = card.dataset.family;
+      populateSubtypes();
+    });
+  });
+
+  document.getElementById('matSubtype').addEventListener('change', (e) => {
+    const sub = SUBTYPES[state.family].find(x => x.id === e.target.value);
+    if (sub) {
+      state.subtypeId = sub.id;
+      applySubtypeDefaults(sub);
+    }
+  });
+
+  document.querySelectorAll('.waste-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.waste-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.matWastePct = parseFloat(btn.dataset.waste) || 10;
+      document.getElementById('matWastePct').value = state.matWastePct;
+      updateMaterialSummary();
+      updateTopTotal();
+    });
+  });
+
+  ['matName', 'matPriceM2', 'matBoxM2', 'matWastePct', 'incSkirting', 'skirtingPriceMl', 'subMatPriceM2', 'profileQty', 'profilePrice'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      state.matName = document.getElementById('matName').value.trim();
+      state.matPriceM2 = parseFloat(document.getElementById('matPriceM2').value) || 0;
+      state.matBoxM2 = Math.max(0.01, parseFloat(document.getElementById('matBoxM2').value) || 1);
+      state.matWastePct = Math.max(0, parseFloat(document.getElementById('matWastePct').value) || 0);
+      state.incSkirting = document.getElementById('incSkirting').value === 'yes';
+      state.skirtingPriceMl = parseFloat(document.getElementById('skirtingPriceMl').value) || 0;
+      state.subMatPriceM2 = parseFloat(document.getElementById('subMatPriceM2').value) || 0;
+      state.profileQty = parseInt(document.getElementById('profileQty').value, 10) || 0;
+      state.profilePrice = parseFloat(document.getElementById('profilePrice').value) || 0;
+      updateMaterialSummary();
+      updateTopTotal();
+    });
+  });
+
+  function calcMaterials() {
+    const { netM2, perimMl } = getTotalsFromRooms();
+    const grossM2 = netM2 * (1 + state.matWastePct / 100);
+    const boxes = netM2 > 0 ? Math.ceil(grossM2 / state.matBoxM2) : 0;
+    const billedM2 = boxes * state.matBoxM2;
+    const floorCost = billedM2 * state.matPriceM2;
+    const skirtingCost = state.incSkirting ? perimMl * state.skirtingPriceMl : 0;
+    const subMatCost = netM2 * state.subMatPriceM2;
+    const profileCost = state.profileQty * state.profilePrice;
+    const total = floorCost + skirtingCost + subMatCost + profileCost;
+    return { netM2, perimMl, grossM2, boxes, billedM2, floorCost, skirtingCost, subMatCost, profileCost, total };
+  }
+
+  function updateMaterialSummary() {
+    const m = calcMaterials();
+    document.getElementById('matNetM2').textContent = fmtNum(m.netM2, 2) + ' m²';
+    document.getElementById('matWasteShow').textContent = fmtNum(state.matWastePct, 0);
+    document.getElementById('matGrossM2').textContent = fmtNum(m.grossM2, 2) + ' m²';
+    document.getElementById('matBoxesVal').textContent = `${m.boxes} caja(s) (${fmtNum(m.billedM2, 2)} m²)`;
+    document.getElementById('matTotalVal').textContent = fmtEur(m.total);
+
+    document.getElementById('matSummaryDetails').innerHTML = `
+      <div>• <strong>Suelo:</strong> ${m.boxes} cajas × ${fmtNum(state.matBoxM2, 2)} m² = ${fmtNum(m.billedM2, 2)} m² → <strong>${fmtEur(m.floorCost)}</strong></div>
+      ${state.incSkirting ? `<div>• <strong>Rodapié:</strong> ${fmtNum(m.perimMl, 1)} ml × ${fmtEur(state.skirtingPriceMl)} → <strong>${fmtEur(m.skirtingCost)}</strong></div>` : ''}
+      ${state.subMatPriceM2 > 0 ? `<div>• <strong>${state.family === 'ceramico' ? 'Cemento cola + junta' : 'Base aislante / adhesivo'}:</strong> ${fmtNum(m.netM2, 2)} m² → <strong>${fmtEur(m.subMatCost)}</strong></div>` : ''}
+      ${state.profileQty > 0 ? `<div>• <strong>Perfiles remate:</strong> ${state.profileQty} ud → <strong>${fmtEur(m.profileCost)}</strong></div>` : ''}
+    `;
+  }
+
+  // ==================== INSTALLATION TARIFFS ====================
+  function getAutoQtyForTariff(t) {
+    const { netM2, perimMl, doors, count } = getTotalsFromRooms();
+    switch (t.autoQty) {
+      case 'netM2': return +netM2.toFixed(2);
+      case 'perimMl': return +perimMl.toFixed(1);
+      case 'doors': return doors;
+      case 'profiles': return state.profileQty;
+      case 'rooms': return count;
+      case 'one': return 1;
+      default: return +netM2.toFixed(2);
+    }
+  }
+
+  function autoFillInstallQuantities(force) {
+    state.tariffs.forEach(t => {
+      if (!state.selectedTariffs[t.id]) {
+        state.selectedTariffs[t.id] = { active: false, qty: getAutoQtyForTariff(t) };
+      } else if (force || state.selectedTariffs[t.id].active) {
+        state.selectedTariffs[t.id].qty = getAutoQtyForTariff(t);
+      }
+    });
+  }
+
+  document.getElementById('btnAutoFillInstall').addEventListener('click', () => {
+    autoFillInstallQuantities(true);
+    renderInstallTable();
+    updateTopTotal();
+  });
+
+  document.getElementById('ivaModeSelect').addEventListener('change', (e) => {
+    state.ivaPct = parseInt(e.target.value, 10);
+    updateTopTotal();
+    if (state.step === 4) renderBudgetPreview();
+  });
+
+  function calcInstallation() {
+    const lines = [];
+    let rawTotal = 0;
+    state.tariffs.forEach(t => {
+      const sel = state.selectedTariffs[t.id];
+      if (sel && sel.active && sel.qty > 0) {
+        const sub = sel.qty * t.price;
+        rawTotal += sub;
+        lines.push({ ...t, qty: sel.qty, subtotal: sub });
+      }
+    });
+    const minSupplement = (rawTotal > 0 && rawTotal < state.minInstall) ? (state.minInstall - rawTotal) : 0;
+    return { lines, rawTotal, minSupplement, total: rawTotal + minSupplement };
+  }
+
+  function renderInstallTable() {
+    const tbody = document.getElementById('installTableBody');
+    let lastCat = '';
+    let html = '';
+
+    // Show active family first, then extras, then other families
+    const order = [state.family, 'extras', 'ceramico', 'laminado', 'vinilico'].filter((v, i, a) => a.indexOf(v) === i);
+    const sorted = [...state.tariffs].sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
+
+    sorted.forEach(t => {
+      if (t.cat !== lastCat) {
+        lastCat = t.cat;
+        html += `<tr class="cat-row"><td colspan="6">${escapeHtml(t.catLabel)}</td></tr>`;
+      }
+      const sel = state.selectedTariffs[t.id] || { active: false, qty: getAutoQtyForTariff(t) };
+      const sub = sel.active ? sel.qty * t.price : 0;
+      html += `
+        <tr>
+          <td style="text-align:center;">
+            <input type="checkbox" ${sel.active ? 'checked' : ''} onchange="toggleTariff('${t.id}', this.checked)" style="width:17px;height:17px;accent-color:var(--lm-green);cursor:pointer;" />
+          </td>
+          <td>
+            <div style="font-weight:600;">${escapeHtml(t.name)}</div>
+            <div class="mono" style="font-size:11px;color:var(--ink-muted);">${escapeHtml(t.id)}</div>
+          </td>
+          <td class="mono">${escapeHtml(t.unit)}</td>
+          <td style="text-align:right;">
+            <input type="number" step="0.05" min="0" class="tariff-price-input" value="${t.price}" onchange="updateTariffPrice('${t.id}', this.value)" />
+          </td>
+          <td style="text-align:right;">
+            <input type="number" step="0.1" min="0" class="qty-input" value="${sel.qty}" onchange="updateTariffQty('${t.id}', this.value)" />
+          </td>
+          <td class="mono" style="text-align:right;font-weight:700;">${fmtEur(sub)}</td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = html;
+
+    const inst = calcInstallation();
+    const banner = document.getElementById('minInstallBanner');
+    if (inst.minSupplement > 0) {
+      banner.classList.remove('hidden');
+      document.getElementById('minInstallText').textContent = `La mano de obra (${fmtEur(inst.rawTotal)}) es inferior al mínimo de instalación (${fmtEur(state.minInstall)}). Se aplica suplemento de ${fmtEur(inst.minSupplement)}.`;
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  window.toggleTariff = function(id, checked) {
+    const t = state.tariffs.find(x => x.id === id);
+    if (!state.selectedTariffs[id]) state.selectedTariffs[id] = { active: checked, qty: getAutoQtyForTariff(t) };
+    else state.selectedTariffs[id].active = checked;
+    renderInstallTable();
+    updateTopTotal();
+  };
+
+  window.updateTariffPrice = function(id, val) {
+    const t = state.tariffs.find(x => x.id === id);
+    if (t) {
+      t.price = Math.max(0, parseFloat(val) || 0);
+      localStorage.setItem(STORAGE_TARIFFS, JSON.stringify(state.tariffs));
+    }
+    renderInstallTable();
+    updateTopTotal();
+  };
+
+  window.updateTariffQty = function(id, val) {
+    const t = state.tariffs.find(x => x.id === id);
+    if (!state.selectedTariffs[id]) state.selectedTariffs[id] = { active: true, qty: 0 };
+    state.selectedTariffs[id].qty = Math.max(0, parseFloat(val) || 0);
+    if (state.selectedTariffs[id].qty > 0) state.selectedTariffs[id].active = true;
+    renderInstallTable();
+    updateTopTotal();
+  };
+
+  function calcGrandTotals() {
+    const mat = calcMaterials();
+    const inst = calcInstallation();
+    const subtotal = mat.total + inst.total;
+    // Note: in Spain LM retail prices include 21% IVA; if user picks 10% (reforma) or 0% (base), we adjust cleanly:
+    const baseSinIva = subtotal / 1.21;
+    const totalConIva = state.ivaPct === 21 ? subtotal : state.ivaPct === 10 ? baseSinIva * 1.10 : baseSinIva;
+    const ivaAmount = totalConIva - baseSinIva;
+    return { mat, inst, baseSinIva, ivaAmount, totalConIva };
+  }
+
+  function updateTopTotal() {
+    const tot = calcGrandTotals();
+    document.getElementById('topTotalVal').textContent = fmtEur(tot.totalConIva);
+  }
+
+  // ==================== BUDGET PREVIEW & PDF ====================
+  function getBudgetDates() {
+    const now = new Date();
+    const exp = new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000);
+    return {
+      today: now.toLocaleDateString('es-ES'),
+      validUntil: exp.toLocaleDateString('es-ES'),
+      ref: 'PRE-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0')
+    };
+  }
+
+  function renderBudgetPreview() {
+    const tot = calcGrandTotals();
+    const mat = tot.mat;
+    const inst = tot.inst;
+    const dates = getBudgetDates();
+
+    let html = `
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700;font-size:13px;color:var(--lm-green);text-transform:uppercase;margin-bottom:6px;">Estancias incluidas (${state.rooms.length})</div>
+        <div style="font-size:13px;color:var(--ink-secondary);">
+          ${state.rooms.length ? state.rooms.map(r => `${escapeHtml(r.name)} (${fmtNum(r.areaM2, 2)} m²)`).join(' · ') : 'Sin estancias añadidas'}
+        </div>
+      </div>
+      <table class="tariff-table" style="margin-bottom:14px;">
+        <thead><tr><th>Concepto</th><th style="text-align:right;">Cantidad</th><th style="text-align:right;">Precio</th><th style="text-align:right;">Importe</th></tr></thead>
+        <tbody>
+          <tr class="cat-row"><td colspan="4">Materiales (${state.family.toUpperCase()})</td></tr>
+          <tr>
+            <td>${escapeHtml(state.matName || 'Suelo seleccionado')} (${mat.boxes} cajas, incluye ${state.matWastePct}% merma)</td>
+            <td class="mono" style="text-align:right;">${fmtNum(mat.billedM2, 2)} m²</td>
+            <td class="mono" style="text-align:right;">${fmtEur(state.matPriceM2)}</td>
+            <td class="mono" style="text-align:right;font-weight:700;">${fmtEur(mat.floorCost)}</td>
+          </tr>
+          ${state.incSkirting ? `<tr><td>Rodapié a juego</td><td class="mono" style="text-align:right;">${fmtNum(mat.perimMl, 1)} ml</td><td class="mono" style="text-align:right;">${fmtEur(state.skirtingPriceMl)}</td><td class="mono" style="text-align:right;font-weight:700;">${fmtEur(mat.skirtingCost)}</td></tr>` : ''}
+          ${state.subMatPriceM2 > 0 ? `<tr><td>${state.family === 'ceramico' ? 'Cemento cola + junta' : 'Base aislante / adhesivo'}</td><td class="mono" style="text-align:right;">${fmtNum(mat.netM2, 2)} m²</td><td class="mono" style="text-align:right;">${fmtEur(state.subMatPriceM2)}</td><td class="mono" style="text-align:right;font-weight:700;">${fmtEur(mat.subMatCost)}</td></tr>` : ''}
+          ${state.profileQty > 0 ? `<tr><td>Perfiles de transición / remate</td><td class="mono" style="text-align:right;">${state.profileQty} ud</td><td class="mono" style="text-align:right;">${fmtEur(state.profilePrice)}</td><td class="mono" style="text-align:right;font-weight:700;">${fmtEur(mat.profileCost)}</td></tr>` : ''}
+          <tr class="cat-row"><td colspan="4">Instalación y Trabajos Previos</td></tr>
+          ${inst.lines.length ? inst.lines.map(l => `
+            <tr>
+              <td>${escapeHtml(l.name)}</td>
+              <td class="mono" style="text-align:right;">${fmtNum(l.qty, 2)} ${escapeHtml(l.unit)}</td>
+              <td class="mono" style="text-align:right;">${fmtEur(l.price)}</td>
+              <td class="mono" style="text-align:right;font-weight:700;">${fmtEur(l.subtotal)}</td>
+            </tr>
+          `).join('') : `<tr><td colspan="4" style="color:var(--ink-muted);">Sin partidas de instalación seleccionadas.</td></tr>`}
+          ${inst.minSupplement > 0 ? `<tr><td colspan="3">Suplemento hasta mínimo de instalación (${fmtEur(state.minInstall)})</td><td class="mono" style="text-align:right;font-weight:700;">${fmtEur(inst.minSupplement)}</td></tr>` : ''}
+        </tbody>
+      </table>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">Base Imponible</div><div class="stat-val">${fmtEur(tot.baseSinIva)}</div></div>
+        <div class="stat-box highlight"><div class="stat-label">Total (${state.ivaPct === 0 ? 'Sin IVA' : `IVA ${state.ivaPct}% inc.`})</div><div class="stat-val">${fmtEur(tot.totalConIva)}</div></div>
+      </div>
+      <div class="banner banner-info" style="margin-bottom:0;">
+        <span>📅</span>
+        <span><strong>Plazo de instalación:</strong> 15 días (si no hay problema de fechas). · <strong>Validez del presupuesto:</strong> 15 días (hasta el ${dates.validUntil}).</span>
+      </div>
+    `;
+    document.getElementById('budgetPreviewHtml').innerHTML = html;
+  }
+
+  document.getElementById('btnPrintPdf').addEventListener('click', () => {
+    const tot = calcGrandTotals();
+    const mat = tot.mat;
+    const inst = tot.inst;
+    const dates = getBudgetDates();
+    const cliName = document.getElementById('cliName').value.trim() || 'Cliente';
+    const cliPhone = document.getElementById('cliPhone').value.trim();
+    const cliAddr = document.getElementById('cliAddress').value.trim();
+    const cliNotes = document.getElementById('cliNotes').value.trim();
+    const familyLabel = state.family === 'ceramico' ? 'Cerámico' : state.family === 'laminado' ? 'Laminado' : 'Vinílico';
+
+    const printHtml = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Presupuesto - ${escapeHtml(cliName)}</title>
+    <style>
+      @page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+      * { box-sizing: border-box; }
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        color: #17201b; margin: 0; font-size: 11.5px; line-height: 1.45;
+        font-variant-numeric: tabular-nums;
+      }
+      .doc-head {
+        background: linear-gradient(135deg, #1f6b3b 0%, #17542d 100%);
+        color: #fff; padding: 16px 20px; border-radius: 10px;
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+      }
+      .doc-head h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+      .doc-head .sub { font-size: 11px; opacity: 0.92; margin-top: 3px; }
+      .doc-head .meta { text-align: right; font-size: 11px; line-height: 1.5; }
+      .grid-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+      .info-card {
+        border: 1px solid #dce2dd; background: #fafbfa; border-radius: 8px; padding: 10px 14px;
+      }
+      .info-title {
+        font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+        color: #1f6b3b; margin-bottom: 5px; border-bottom: 1px solid #e6ece8; padding-bottom: 4px;
+      }
+      .rooms-strip {
+        border: 1px solid #dce2dd; background: #f4f8f5; border-radius: 8px;
+        padding: 9px 14px; margin-bottom: 14px; font-size: 11px;
+      }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      th {
+        text-align: left; background: #eef2ef; color: #36423b;
+        padding: 8px 10px; font-size: 9.5px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1.5px solid #c5d1c9;
+      }
+      td { padding: 8px 10px; border-bottom: 1px solid #e8ece9; vertical-align: middle; }
+      tr.cat td {
+        background: #e8f5ec; color: #1f6b3b; font-weight: 700;
+        font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 10px;
+      }
+      .right { text-align: right; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .bottom-grid {
+        display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 14px;
+        align-items: start; break-inside: avoid; margin-top: 6px;
+      }
+      .terms-box {
+        border: 1px solid #dce2dd; background: #fafbfa; border-radius: 8px; padding: 11px 14px; font-size: 10.5px;
+      }
+      .terms-box ul { margin: 5px 0 0 16px; padding: 0; }
+      .terms-box li { margin-bottom: 3px; }
+      .totals-box {
+        border: 1.5px solid #96c7a7; background: #f4fbf6; border-radius: 8px; padding: 11px 14px;
+      }
+      .tot-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 11px; color: #3b4740; }
+      .tot-final {
+        display: flex; justify-content: space-between; align-items: baseline;
+        border-top: 1.5px solid #96c7a7; margin-top: 6px; padding-top: 7px;
+        font-size: 15px; font-weight: 800; color: #17201b;
+      }
+      .sig-row {
+        display: flex; justify-content: space-between; margin-top: 22px; padding-top: 10px;
+        border-top: 1px solid #e2e7e4; font-size: 10px; color: #5c6861; break-inside: avoid;
+      }
+      .sig-box { width: 42%; border-top: 1px dashed #9aa69f; padding-top: 5px; text-align: center; margin-top: 26px; }
+    </style></head><body>
+      <div class="doc-head">
+        <div>
+          <h1>Presupuesto</h1>
+          <div class="sub">Suelo ${familyLabel} · Materiales e Instalación</div>
+        </div>
+        <div class="meta">
+          <div><strong>Ref.:</strong> ${dates.ref}</div>
+          <div><strong>Fecha:</strong> ${dates.today}</div>
+          <div><strong>Válido hasta:</strong> ${dates.validUntil} (15 días)</div>
+        </div>
+      </div>
+
+      <div class="grid-info">
+        <div class="info-card">
+          <div class="info-title">Datos del Cliente</div>
+          <div><strong>${escapeHtml(cliName)}</strong></div>
+          ${cliPhone ? `<div>Tel.: ${escapeHtml(cliPhone)}</div>` : ''}
+          ${cliAddr ? `<div>Dirección: ${escapeHtml(cliAddr)}</div>` : ''}
+        </div>
+        <div class="info-card">
+          <div class="info-title">Plazos y Vigencia</div>
+          <div><strong>Plazo de instalación:</strong> 15 días (si no hay problema de fechas).</div>
+          <div><strong>Duración del presupuesto:</strong> 15 días desde la fecha de emisión.</div>
+        </div>
+      </div>
+
+      <div class="rooms-strip">
+        <strong>Estancias (${state.rooms.length}):</strong> ${state.rooms.map(r => `${escapeHtml(r.name)} (${fmtNum(r.areaM2, 2)} m²)`).join(' · ') || '—'}
+        &nbsp;|&nbsp; <strong>Superficie neta:</strong> ${fmtNum(mat.netM2, 2)} m²
+        &nbsp;|&nbsp; <strong>Cajas (${state.matWastePct}% merma):</strong> ${mat.boxes} ud (${fmtNum(mat.billedM2, 2)} m²)
+        &nbsp;|&nbsp; <strong>Perímetro rodapié:</strong> ${fmtNum(mat.perimMl, 1)} ml
+        ${cliNotes ? `<div style="margin-top:4px;"><strong>Observaciones:</strong> ${escapeHtml(cliNotes)}</div>` : ''}
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th class="right" style="width:92px;">Cantidad</th>
+            <th class="right" style="width:92px;">Precio ud.</th>
+            <th class="right" style="width:100px;">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="cat"><td colspan="4">Materiales (${familyLabel})</td></tr>
+          <tr>
+            <td>${escapeHtml(state.matName || 'Suelo ' + familyLabel)} — ${mat.boxes} caja(s)</td>
+            <td class="right mono">${fmtNum(mat.billedM2, 2)} m²</td>
+            <td class="right mono">${fmtEur(state.matPriceM2)}</td>
+            <td class="right mono"><strong>${fmtEur(mat.floorCost)}</strong></td>
+          </tr>
+          ${state.incSkirting ? `<tr><td>Rodapié a juego</td><td class="right mono">${fmtNum(mat.perimMl, 1)} ml</td><td class="right mono">${fmtEur(state.skirtingPriceMl)}</td><td class="right mono"><strong>${fmtEur(mat.skirtingCost)}</strong></td></tr>` : ''}
+          ${state.subMatPriceM2 > 0 ? `<tr><td>${state.family === 'ceramico' ? 'Cemento cola y material de rejuntado' : 'Base aislante / adhesivo'}</td><td class="right mono">${fmtNum(mat.netM2, 2)} m²</td><td class="right mono">${fmtEur(state.subMatPriceM2)}</td><td class="right mono"><strong>${fmtEur(mat.subMatCost)}</strong></td></tr>` : ''}
+          ${state.profileQty > 0 ? `<tr><td>Perfiles de transición y remate</td><td class="right mono">${state.profileQty} ud</td><td class="right mono">${fmtEur(state.profilePrice)}</td><td class="right mono"><strong>${fmtEur(mat.profileCost)}</strong></td></tr>` : ''}
+          <tr class="cat"><td colspan="4">Instalación y Trabajos Previos</td></tr>
+          ${inst.lines.length ? inst.lines.map(l => `<tr><td>${escapeHtml(l.name)}</td><td class="right mono">${fmtNum(l.qty, 2)} ${escapeHtml(l.unit)}</td><td class="right mono">${fmtEur(l.price)}</td><td class="right mono"><strong>${fmtEur(l.subtotal)}</strong></td></tr>`).join('') : `<tr><td colspan="4" style="color:#667068;">Sin partidas de instalación incluidas.</td></tr>`}
+          ${inst.minSupplement > 0 ? `<tr><td colspan="3">Suplemento mínimo de instalación</td><td class="right mono"><strong>${fmtEur(inst.minSupplement)}</strong></td></tr>` : ''}
+        </tbody>
+      </table>
+
+      <div class="bottom-grid">
+        <div class="terms-box">
+          <div class="info-title">Condiciones del Presupuesto</div>
+          <ul>
+            <li><strong>Plazo de instalación:</strong> 15 días desde la confirmación, sujeto a disponibilidad de agenda/fechas.</li>
+            <li><strong>Validez:</strong> Este presupuesto tiene una duración de <strong>15 días</strong> (válido hasta el ${dates.validUntil}).</li>
+            <li>Las mediciones orientativas quedan sujetas a verificación técnica previa en el domicilio.</li>
+          </ul>
+        </div>
+        <div class="totals-box">
+          <div class="tot-row"><span>Subtotal Materiales</span><span class="mono">${fmtEur(mat.total)}</span></div>
+          <div class="tot-row"><span>Subtotal Instalación</span><span class="mono">${fmtEur(inst.total)}</span></div>
+          <div class="tot-row"><span>Base Imponible</span><span class="mono">${fmtEur(tot.baseSinIva)}</span></div>
+          <div class="tot-row"><span>${state.ivaPct === 0 ? 'IVA (No aplicado)' : `IVA (${state.ivaPct}%)`}</span><span class="mono">${fmtEur(tot.ivaAmount)}</span></div>
+          <div class="tot-final"><span>TOTAL</span><span class="mono">${fmtEur(tot.totalConIva)}</span></div>
+        </div>
+      </div>
+
+      <div class="sig-row">
+        <div class="sig-box">Conforme Cliente (Firma y fecha)</div>
+        <div style="align-self:flex-end;text-align:right;">Documento generado el ${dates.today}</div>
+      </div>
+      <script>window.onload = () => setTimeout(() => window.print(), 250);<\/script>
+    </body></html>`;
+
+    const w = window.open('', '_blank');
+    if (w) {
+      w.document.open();
+      w.document.write(printHtml);
+      w.document.close();
+    }
+  });
+
+  document.getElementById('btnCopyWhatsApp').addEventListener('click', () => {
+    const tot = calcGrandTotals();
+    const dates = getBudgetDates();
+    const txt = [
+      `*Presupuesto Suelo ${state.family.toUpperCase()}*`,
+      `• Estancias: ${state.rooms.map(r => `${r.name} (${fmtNum(r.areaM2, 2)} m²)`).join(', ') || '—'}`,
+      `• Material (${tot.mat.boxes} cajas, ${fmtNum(tot.mat.billedM2, 2)} m²): ${fmtEur(tot.mat.total)}`,
+      `• Instalación: ${fmtEur(tot.inst.total)}`,
+      `*TOTAL (${state.ivaPct === 0 ? 'Sin IVA' : `IVA ${state.ivaPct}% inc.`}): ${fmtEur(tot.totalConIva)}*`,
+      `• Plazo de instalación: 15 días (si no hay problema de fechas).`,
+      `• Validez del presupuesto: 15 días (hasta el ${dates.validUntil}).`
+    ].join('\n');
+    navigator.clipboard.writeText(txt).then(() => alert('Resumen copiado al portapapeles.'));
+  });
+
+  // ==================== CLIENTS (localStorage) ====================
+  function updateClientCount() {
+    document.getElementById('clientCount').textContent = loadClients().length;
+  }
+
+  document.getElementById('btnSaveClient').addEventListener('click', () => {
+    const name = document.getElementById('cliName').value.trim();
+    if (!name) { alert('Introduce el nombre del cliente para guardar.'); return; }
+    const clients = loadClients();
+    const tot = calcGrandTotals();
+    clients.unshift({
+      id: Date.now(),
+      date: new Date().toISOString(),
+      client: {
+        name,
+        phone: document.getElementById('cliPhone').value.trim(),
+        address: document.getElementById('cliAddress').value.trim(),
+        notes: document.getElementById('cliNotes').value.trim()
+      },
+      snapshot: {
+        rooms: state.rooms,
+        family: state.family,
+        subtypeId: state.subtypeId,
+        matName: state.matName,
+        matPriceM2: state.matPriceM2,
+        matBoxM2: state.matBoxM2,
+        matWastePct: state.matWastePct,
+        incSkirting: state.incSkirting,
+        skirtingPriceMl: state.skirtingPriceMl,
+        subMatPriceM2: state.subMatPriceM2,
+        profileQty: state.profileQty,
+        profilePrice: state.profilePrice,
+        ivaPct: state.ivaPct,
+        selectedTariffs: state.selectedTariffs
+      },
+      total: tot.totalConIva
+    });
+    localStorage.setItem(STORAGE_CLIENTS, JSON.stringify(clients));
+    updateClientCount();
+    alert('Presupuesto guardado en Clientes.');
+  });
+
+  window.openModal = (id) => document.getElementById(id).classList.add('open');
+  window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+  document.getElementById('btnOpenClients').addEventListener('click', () => {
+    const clients = loadClients();
+    const body = document.getElementById('clientsModalBody');
+    if (!clients.length) {
+      body.innerHTML = `<p style="color:var(--ink-muted);text-align:center;padding:24px;">No hay presupuestos guardados todavía.</p>`;
+    } else {
+      body.innerHTML = clients.map((c, idx) => `
+        <div class="room-item">
+          <div>
+            <div class="room-item-title">${escapeHtml(c.client.name)} — <span class="mono" style="color:var(--lm-green);">${fmtEur(c.total)}</span></div>
+            <div class="room-item-meta">${new Date(c.date).toLocaleDateString('es-ES')} · ${c.snapshot.family.toUpperCase()} · ${c.snapshot.rooms.length} estancia(s)</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadClient(${idx})">Cargar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteClient(${idx})">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    openModal('clientsModal');
+  });
+
+  window.loadClient = (idx) => {
+    const c = loadClients()[idx];
+    if (!c) return;
+    Object.assign(state, c.snapshot);
+    document.getElementById('cliName').value = c.client.name || '';
+    document.getElementById('cliPhone').value = c.client.phone || '';
+    document.getElementById('cliAddress').value = c.client.address || '';
+    document.getElementById('cliNotes').value = c.client.notes || '';
+    document.querySelectorAll('.floor-card').forEach(el => el.classList.toggle('selected', el.dataset.family === state.family));
+    renderRooms();
+    closeModal('clientsModal');
+    goStep(4);
+  };
+
+  window.deleteClient = (idx) => {
+    const clients = loadClients();
+    clients.splice(idx, 1);
+    localStorage.setItem(STORAGE_CLIENTS, JSON.stringify(clients));
+    updateClientCount();
+    document.getElementById('btnOpenClients').click();
+  };
+
+  // ==================== MASTER TARIFF MODAL ====================
+  function renderMasterTariffs() {
+    document.getElementById('masterMinInstall').value = state.minInstall;
+    document.getElementById('masterTariffList').innerHTML = `
+      <table class="tariff-table">
+        <thead><tr><th>Categoría</th><th>Concepto</th><th>Unidad</th><th style="text-align:right;">Tarifa (€)</th></tr></thead>
+        <tbody>
+          ${state.tariffs.map(t => `
+            <tr>
+              <td style="font-size:11.5px;color:var(--ink-secondary);">${escapeHtml(t.cat)}</td>
+              <td><input type="text" class="input" style="padding:5px 8px;font-size:12.5px;" value="${escapeHtml(t.name)}" onchange="editMasterTariff('${t.id}','name',this.value)" /></td>
+              <td class="mono">${escapeHtml(t.unit)}</td>
+              <td style="text-align:right;"><input type="number" step="0.05" class="tariff-price-input" value="${t.price}" onchange="editMasterTariff('${t.id}','price',this.value)" /></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  window.editMasterTariff = (id, field, val) => {
+    const t = state.tariffs.find(x => x.id === id);
+    if (!t) return;
+    t[field] = field === 'price' ? Math.max(0, parseFloat(val) || 0) : val;
+    localStorage.setItem(STORAGE_TARIFFS, JSON.stringify(state.tariffs));
+    if (state.step === 3) renderInstallTable();
+    updateTopTotal();
+  };
+
+  document.getElementById('masterMinInstall').addEventListener('input', (e) => {
+    state.minInstall = Math.max(0, parseFloat(e.target.value) || 0);
+    localStorage.setItem(STORAGE_MIN_INSTALL, String(state.minInstall));
+    updateTopTotal();
+  });
+
+  document.getElementById('btnOpenTariffModal').addEventListener('click', () => {
+    renderMasterTariffs();
+    openModal('tariffModal');
+  });
+
+  document.getElementById('btnAddCustomTariff').addEventListener('click', () => {
+    const name = prompt('Nombre de la nueva tarifa de instalación:');
+    if (!name) return;
+    const price = parseFloat(prompt('Precio (€):', '15.00')) || 0;
+    const unit = prompt('Unidad (m², ml, ud):', 'm²') || 'ud';
+    state.tariffs.push({
+      id: 'CUSTOM-' + Date.now().toString().slice(-4),
+      cat: 'extras',
+      catLabel: 'Trabajos Previos y Extras',
+      name,
+      unit,
+      price,
+      autoQty: unit === 'ml' ? 'perimMl' : unit === 'ud' ? 'one' : 'netM2'
+    });
+    localStorage.setItem(STORAGE_TARIFFS, JSON.stringify(state.tariffs));
+    renderMasterTariffs();
+  });
+
+  document.getElementById('btnResetTariffs').addEventListener('click', () => {
+    if (!confirm('¿Restaurar todas las tarifas a los valores por defecto?')) return;
+    state.tariffs = structuredClone(DEFAULT_TARIFFS);
+    state.minInstall = 180;
+    localStorage.removeItem(STORAGE_TARIFFS);
+    localStorage.removeItem(STORAGE_MIN_INSTALL);
+    renderMasterTariffs();
+    if (state.step === 3) renderInstallTable();
+    updateTopTotal();
+  });
+
+  document.getElementById('btnNewQuote').addEventListener('click', () => {
+    state.rooms = [];
+    state.selectedTariffs = {};
+    document.getElementById('cliName').value = '';
+    document.getElementById('cliPhone').value = '';
+    document.getElementById('cliAddress').value = '';
+    document.getElementById('cliNotes').value = '';
+    populateSubtypes();
+    renderRooms();
+    goStep(1);
+  });
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // ==================== INIT ====================
+  populateSubtypes();
+  renderRooms();
+  updateClientCount();
+  updateTopTotal();
+})();
+</script>
+</body>
+</html>
