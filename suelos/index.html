@@ -937,7 +937,7 @@
     rooms: [],
     family: 'ceramico',
     subtypeId: 'cer-std',
-    matName: 'Porcelánico Artens 60×60',
+    matName: '',
     matPriceM2: 22.95,
     matBoxM2: 1.44,
     matWastePct: 10,
@@ -1722,6 +1722,12 @@
     state.matBoxM2 = sub.boxM2;
     state.matWastePct = sub.waste;
     state.subMatPriceM2 = sub.subMat;
+    const matNameEl = document.getElementById('matName');
+    matNameEl.placeholder = `Ej. ${sub.label} / Ref. LM`;
+    if (!matNameEl.dataset.custom) {
+      state.matName = sub.label;
+      matNameEl.value = sub.label;
+    }
     document.getElementById('matPriceM2').value = sub.defaultPrice;
     document.getElementById('matBoxM2').value = sub.boxM2;
     document.getElementById('matWastePct').value = sub.waste;
@@ -1772,7 +1778,9 @@
 
   ['matName', 'matPriceM2', 'matBoxM2', 'matWastePct', 'incSkirting', 'skirtingPriceMl', 'subMatPriceM2', 'profileQty', 'profilePrice'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => {
-      state.matName = document.getElementById('matName').value.trim();
+      const matNameEl = document.getElementById('matName');
+      if (id === 'matName') matNameEl.dataset.custom = matNameEl.value.trim() ? '1' : '';
+      state.matName = matNameEl.value.trim();
       state.matPriceM2 = parseFloat(document.getElementById('matPriceM2').value) || 0;
       state.matBoxM2 = Math.max(0.01, parseFloat(document.getElementById('matBoxM2').value) || 1);
       state.matWastePct = Math.max(0, parseFloat(document.getElementById('matWastePct').value) || 0);
