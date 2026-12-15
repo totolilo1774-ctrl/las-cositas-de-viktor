@@ -176,12 +176,15 @@
 
     /* Photo Canvas Stage */
     .photo-stage {
-      position: relative; width: 100%; min-height: 360px; max-height: 68vh;
+      position: relative; width: 100%; min-height: 260px; max-height: 520px;
       background: #18201b; border-radius: var(--radius-md); overflow: hidden;
       border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center;
-      touch-action: none; user-select: none;
+      touch-action: none; user-select: none; padding: 6px;
     }
-    .photo-stage canvas { max-width: 100%; max-height: 68vh; display: block; cursor: crosshair; }
+    .photo-stage canvas {
+      width: auto; height: auto; max-width: 100%; max-height: 500px;
+      display: block; cursor: crosshair; object-fit: contain; border-radius: 6px;
+    }
     .photo-empty {
       text-align: center; color: #e2e8e4; padding: 36px 20px; max-width: 440px;
     }
@@ -1125,6 +1128,19 @@
       const badge = document.getElementById(`photo-m2-${activePhotoIdx}`);
       if (badge) badge.textContent = fmtNum(netArea, 2) + ' m²';
     }
+    const measuredPhotos = photoGallery.filter(p => p.measuredArea > 0);
+    const sumBox = document.getElementById('multiPhotoSumBox');
+    if (sumBox) {
+      if (photoGallery.length > 1 && measuredPhotos.length > 0) {
+        const totalA = measuredPhotos.reduce((s, p) => s + p.measuredArea, 0);
+        const totalP = measuredPhotos.reduce((s, p) => s + p.measuredPerim, 0);
+        sumBox.classList.remove('hidden');
+        document.getElementById('multiPhotoSumText').textContent =
+          `Suma de ${measuredPhotos.length} foto(s): ${fmtNum(totalA, 2)} m² · ${fmtNum(totalP, 1)} ml`;
+      } else {
+        sumBox.classList.add('hidden');
+      }
+    }
   }
 
   function drawPhotoCanvas() {
@@ -1627,6 +1643,18 @@
     state.rooms.push({ name, areaM2, perimMl, doors });
     document.getElementById('roomNameInput').value = `Estancia ${state.rooms.length + 1}`;
     renderRooms();
+  });
+
+  document.getElementById('btnSumAllPhotos').addEventListener('click', () => {
+    syncActivePhotoFromState();
+    const measured = photoGallery.filter(p => p.measuredArea > 0);
+    if (!measured.length) return;
+    const totalA = measured.reduce((s, p) => s + p.measuredArea, 0);
+    const totalP = measured.reduce((s, p) => s + p.measuredPerim, 0);
+    document.getElementById('roomAreaInput').value = totalA.toFixed(2);
+    document.getElementById('roomPerimInput').value = totalP.toFixed(2);
+    document.getElementById('measuredAreaVal').textContent = fmtNum(totalA, 2) + ' m²';
+    document.getElementById('measuredPerimVal').textContent = fmtNum(totalP, 2) + ' ml';
   });
 
   // ==================== FLOORING & MATERIAL ====================
